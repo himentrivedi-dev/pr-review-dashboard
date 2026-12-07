@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulsePR — PR Review Dashboard Gallery</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --border: #262b36;
+      --text: #e6eaf2;
+      --muted: #9aa4b2;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .specs { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent-hover);
+      text-decoration: none;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .badge:hover { border-color: var(--accent); }
+    section { margin-bottom: 2.25rem; }
+    h2 {
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.85rem;
+    }
+    a.card {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    a.card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .card-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .card-path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; color: var(--muted); }
+    .thumb {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 4px;
+      margin-bottom: 0.6rem;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PulsePR — PR Review Dashboard</h1>
+      <p class="subtitle">20 stitched HTML screens &amp; 9 visual reference assets</p>
+    </div>
+    <div class="specs">
+      <a class="badge" href="pulsepr_design_system.md">Design System Spec (.md)</a>
+      <a class="badge" href="coding_agent_handoff_full_spec_styling.md">Agent Handoff Spec (.md)</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Kanban &amp; Navigation (2)</h2>
+    <div class="grid">
+      <a class="card" href="screens/kanban/dashboard/code.html"><div class="card-title">PR Review Kanban Dashboard</div><div class="card-path">screens/kanban/dashboard/code.html</div></a>
+      <a class="card" href="screens/kanban/jira-sidebar-shell/code.html"><div class="card-title">Kanban Jira Sidebar Shell</div><div class="card-path">screens/kanban/jira-sidebar-shell/code.html</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>PR #1428 Review Workbenches (4)</h2>
+    <div class="grid">
+      <a class="card" href="screens/pr-1428/code-first-split-workbench/code.html"><div class="card-title">Code-First Split Workbench</div><div class="card-path">screens/pr-1428/code-first-split-workbench/code.html</div></a>
+      <a class="card" href="screens/pr-1428/compact-issue-inspector/code.html"><div class="card-title">Compact Issue Inspector</div><div class="card-path">screens/pr-1428/compact-issue-inspector/code.html</div></a>
+      <a class="card" href="screens/pr-1428/detail-review-view/code.html"><div class="card-title">Detail Review View</div><div class="card-path">screens/pr-1428/detail-review-view/code.html</div></a>
+      <a class="card" href="screens/pr-1428/tabbed-workspace/code.html"><div class="card-title">Tabbed Workspace</div><div class="card-path">screens/pr-1428/tabbed-workspace/code.html</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Analytics, Repos &amp; CI/CD (5)</h2>
+    <div class="grid">
+      <a class="card" href="screens/analytics-and-ci/alluvial-issue-mapping/code.html"><div class="card-title">Alluvial Issue Mapping Graphs</div><div class="card-path">screens/analytics-and-ci/alluvial-issue-mapping/code.html</div></a>
+      <a class="card" href="screens/analytics-and-ci/editorial-palette/code.html"><div class="card-title">Editorial Palette Analytics</div><div class="card-path">screens/analytics-and-ci/editorial-palette/code.html</div></a>
+      <a class="card" href="screens/analytics-and-ci/test-coverage-ci-cd/code.html"><div class="card-title">Test Coverage &amp; CI/CD Status</div><div class="card-path">screens/analytics-and-ci/test-coverage-ci-cd/code.html</div></a>
+      <a class="card" href="screens/analytics-and-ci/knowledge-base-pr-sync/code.html"><div class="card-title">Knowledge Base PR Sync Docs</div><div class="card-path">screens/analytics-and-ci/knowledge-base-pr-sync/code.html</div></a>
+      <a class="card" href="screens/analytics-and-ci/repository-view/code.html"><div class="card-title">Repository View</div><div class="card-path">screens/analytics-and-ci/repository-view/code.html</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Team &amp; Squad Views (5)</h2>
+    <div class="grid">
+      <a class="card" href="screens/team/squad-lead-view/code.html"><div class="card-title">Team Lead View (Squad-Wise)</div><div class="card-path">screens/team/squad-lead-view/code.html</div></a>
+      <a class="card" href="screens/team/members-full-grid/code.html"><div class="card-title">Team Members Full-Width Grid</div><div class="card-path">screens/team/members-full-grid/code.html</div></a>
+      <a class="card" href="screens/team/members-left-rail/code.html"><div class="card-title">Team Members Left-Rail Rows</div><div class="card-path">screens/team/members-left-rail/code.html</div></a>
+      <a class="card" href="screens/team/members-tasks-repos/code.html"><div class="card-title">Team Members Tasks &amp; Repos</div><div class="card-path">screens/team/members-tasks-repos/code.html</div></a>
+      <a class="card" href="screens/team/playbooks-automation/code.html"><div class="card-title">Team Playbooks &amp; Automation</div><div class="card-path">screens/team/playbooks-automation/code.html</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>AI Queue, Developer &amp; Governance (4)</h2>
+    <div class="grid">
+      <a class="card" href="screens/ai-queue/review-queue/code.html"><div class="card-title">AI PR Review Queue</div><div class="card-path">screens/ai-queue/review-queue/code.html</div></a>
+      <a class="card" href="screens/ai-queue/mcp-workflow-diagram/code.html"><div class="card-title">AI Queue MCP Workflow Diagram</div><div class="card-path">screens/ai-queue/mcp-workflow-diagram/code.html</div></a>
+      <a class="card" href="screens/individual-developer/view/code.html"><div class="card-title">Individual Developer View</div><div class="card-path">screens/individual-developer/view/code.html</div></a>
+      <a class="card" href="screens/governance/admin-settings/code.html"><div class="card-title">Admin Governance Settings</div><div class="card-path">screens/governance/admin-settings/code.html</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stitch Preview Captures (9)</h2>
+    <div class="grid">
+      <a class="card" href="screens/stitch-assets/image_03c932.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_03c932.png/screen.png" alt="image_03c932" /><div class="card-title">image_03c932</div></a>
+      <a class="card" href="screens/stitch-assets/image_1ae386.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_1ae386.png/screen.png" alt="image_1ae386" /><div class="card-title">image_1ae386</div></a>
+      <a class="card" href="screens/stitch-assets/image_2a5dba.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_2a5dba.png/screen.png" alt="image_2a5dba" /><div class="card-title">image_2a5dba</div></a>
+      <a class="card" href="screens/stitch-assets/image_2bbbb9.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_2bbbb9.png/screen.png" alt="image_2bbbb9" /><div class="card-title">image_2bbbb9</div></a>
+      <a class="card" href="screens/stitch-assets/image_53c200.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_53c200.png/screen.png" alt="image_53c200" /><div class="card-title">image_53c200</div></a>
+      <a class="card" href="screens/stitch-assets/image_5b7b99.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_5b7b99.png/screen.png" alt="image_5b7b99" /><div class="card-title">image_5b7b99</div></a>
+      <a class="card" href="screens/stitch-assets/image_aeb295.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_aeb295.png/screen.png" alt="image_aeb295" /><div class="card-title">image_aeb295</div></a>
+      <a class="card" href="screens/stitch-assets/image_e39f67.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_e39f67.png/screen.png" alt="image_e39f67" /><div class="card-title">image_e39f67</div></a>
+      <a class="card" href="screens/stitch-assets/image_ee0dd0.png/screen.png"><img class="thumb" src="screens/stitch-assets/image_ee0dd0.png/screen.png" alt="image_ee0dd0" /><div class="card-title">image_ee0dd0</div></a>
+    </div>
+  </section>
+</body>
+</html>
