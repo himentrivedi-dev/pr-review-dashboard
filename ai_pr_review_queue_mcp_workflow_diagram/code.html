@@ -1,0 +1,661 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — AI PR Review Queue (MCP Workflow)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Jira Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call_split</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface">PulsePR</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">AI PR Review Queue · MCP Context Hub &amp; Skill Routing</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div role="group" aria-label="Queue layout switcher" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+            <a href="../pr-queue/AIReviewQueueView.html" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Pipeline View</a>
+            <span class="px-gutter-sm py-1 rounded-sm font-label text-label-sm bg-surface-container-lowest text-primary whitespace-nowrap">MCP Hub Diagram</span>
+            <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Flow Graphs</a>
+          </div>
+          <button type="button" onclick="openOnboardingModal()" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">help</span>
+            <span>Quickstart</span>
+          </button>
+          <button type="button" onclick="openCreatePrModal()" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span>Create PR / Audit</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-0">
+      <!-- Jira Left Sidebar -->
+      <aside aria-label="Project navigation" class="w-52 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-lg">
+        <nav class="flex flex-col gap-0.5">
+          <span class="px-gutter-sm pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workspace</span>
+          <a href="../developer-view/DeveloperWorkspaceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span>Developer View</span>
+          </a>
+          <a href="../team-lead-squad/TeamLeadSquadView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">supervisor_account</span>
+            <span>Team Lead (Squads)</span>
+          </a>
+          <a href="../repo-view/RepoView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_data</span>
+            <span>Repositories</span>
+          </a>
+          <span aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+            <span>AI PR Queue</span>
+          </span>
+          <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span>PR Flow Graphs</span>
+          </a>
+          <a href="../ci-coverage/TestCoverageAndCIPipeline.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            <span>Coverage &amp; CI/CD</span>
+          </a>
+          <a href="../knowledge-base/KnowledgeBaseView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            <span>Knowledge Base</span>
+          </a>
+          <a href="../playbooks/PlaybooksView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">playlist_play</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="../pr-kanban-sidebar/PRKanbanJiraSidebar.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span>Kanban Board</span>
+          </a>
+
+          <span class="px-gutter-sm pt-4 pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Settings</span>
+          <a href="../admin-settings/AdminGovernanceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin &amp; Policies</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main MCP Workflow Content -->
+      <main class="flex-1 min-w-0 p-gutter-xl pb-24 flex flex-col gap-gutter-lg bg-surface">
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-body text-body-sm text-on-surface-variant">Spaces / analytics-platform / MCP PR Review Architecture</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">AI PR Queue — MCP Context &amp; Skill Showcase</h1>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-1 rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">MCP Server v2.4 · 10k Seats</span>
+            <button type="button" onclick="runNextInQueue()" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              <span>Process Next PR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LinearB-Inspired MCP Hub-and-Spoke Showcase Diagram -->
+        <section id="mcp-showcase" aria-label="MCP Server PR review workflow diagram" class="rounded bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Populated dynamically by renderMcpDiagram() -->
+        </section>
+
+        <!-- Classification Filter Bar -->
+        <section aria-label="Classification filters" class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" data-type="all" onclick="setTypeFilter(&#39;all&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap">All Types (6)</button>
+            <button type="button" data-type="Hotfix" onclick="setTypeFilter(&#39;Hotfix&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Hotfix (1)</button>
+            <button type="button" data-type="Feature" onclick="setTypeFilter(&#39;Feature&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Feature (2)</button>
+            <button type="button" data-type="Infra" onclick="setTypeFilter(&#39;Infra&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Infra (1)</button>
+            <button type="button" data-type="Change" onclick="setTypeFilter(&#39;Change&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Change (1)</button>
+            <button type="button" data-type="Prompt Changes" onclick="setTypeFilter(&#39;Prompt Changes&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Prompt Changes (1)</button>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="queue-search" type="search" oninput="renderQueue()" placeholder="Search PR, Jira key, AI skill..." class="w-60 pl-8 pr-gutter-sm py-1 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+          </div>
+        </section>
+
+        <!-- AI PR Review Queue Table -->
+        <section aria-label="AI PR review queue" class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant font-label text-label-sm text-on-surface-variant uppercase">
+                <tr>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">PR &amp; Jira Context</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">Change Type</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">MCP Context Tools</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">Routed AI Skill</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">Status</th>
+                  <th class="px-gutter-md py-3 text-right whitespace-nowrap">Action</th>
+                </tr>
+              </thead>
+              <tbody id="queue-table-body" class="divide-y divide-outline-variant text-body-sm">
+                <!-- Populated by script -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create PR / Audit Modal -->
+  <div id="create-pr-modal" role="dialog" aria-modal="true" aria-labelledby="create-pr-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <form onsubmit="submitCreatePr(event)" class="w-full max-w-lg rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="create-pr-title" class="font-title text-title-md text-on-surface">Enqueue PR via PulsePR MCP Server</h2>
+        <button type="button" onclick="closeCreatePrModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Change Type</span>
+            <select id="new-pr-type" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+              <option value="Feature">Feature</option>
+              <option value="Hotfix">Hotfix</option>
+              <option value="Infra">Infra</option>
+              <option value="Change">Change</option>
+              <option value="Prompt Changes">Prompt Changes</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Jira Issue Key</span>
+            <input id="new-pr-jira" type="text" value="PLAT-1452" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">PR Title</span>
+          <input id="new-pr-title" type="text" value="Add Bitbucket webhook retry backoff &amp; unit tests" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeCreatePrModal()" class="px-gutter-md py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface">Cancel</button>
+        <button type="submit" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Enqueue &amp; Route</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Quickstart Modal -->
+  <div id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-xl rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="onboarding-title" class="font-title text-title-md text-on-surface">PulsePR MCP Server — How Automated Review Works</h2>
+        <button type="button" onclick="closeOnboardingModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">1. MCP Context Aggregation</span>
+          <span class="text-on-surface-variant">Four live MCP tools pull Jira AC, Bitbucket/GitHub diff, Knowledge Base runbooks, and CI/CD signals into a single context bundle.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">2. Change-Type Classification</span>
+          <span class="text-on-surface-variant">The MCP router classifies each PR as Hotfix, Feature, Infra, Change, or Prompt Changes and selects the matching AI review skill.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">3. Click Any Row or Skill Node</span>
+          <span class="text-on-surface-variant">Select any PR in the table or click any AI Skill on the right side of the diagram to trace its live MCP route.</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeOnboardingModal()" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-50 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <script>
+    const SKILLS = [
+      { type: 'Hotfix', name: 'Hotfix & Rollback Safety', meta: 'v3.2 · P0/P1 Blast Radius' },
+      { type: 'Feature', name: 'Feature & Test Delta Reviewer', meta: 'v3.5 · AC + Unit Coverage' },
+      { type: 'Infra', name: 'Terraform / Infra Policy Guard', meta: 'v4.0 · SOC2 + Least Priv' },
+      { type: 'Change', name: 'API & Schema Change Auditor', meta: 'v2.9 · SemVer + Consumers' },
+      { type: 'Prompt Changes', name: 'Prompt & Eval Regression Reviewer', meta: 'v2.4 · Golden Eval Gate' }
+    ];
+
+    const QUEUE_ITEMS = [
+      {
+        id: 'PR-4819',
+        title: 'Hotfix: Clamp null tenant_id in ingest-gateway auth middleware',
+        provider: 'Bitbucket',
+        jira: 'PLAT-1441',
+        squad: 'Core API',
+        type: 'Hotfix',
+        mcpTools: 'get_jira_ac · get_pr_diff · search_kb · get_ci',
+        skill: 'Hotfix & Rollback Safety',
+        status: 'Reviewing',
+        confidence: '98% · Low Blast',
+        summary: 'P1 auth fix · 2 files (+18/-4) · KB-104 Rollback · Pipelines #9912 Green'
+      },
+      {
+        id: 'PR-4821',
+        title: 'Prompt Changes: Tighten SQL-gen system prompt & add 14 eval cases',
+        provider: 'GitHub',
+        jira: 'AI-312',
+        squad: 'AI Platform',
+        type: 'Prompt Changes',
+        mcpTools: 'get_jira_ac · get_prompt_diff · get_eval_set',
+        skill: 'Prompt & Eval Regression Reviewer',
+        status: 'Needs Human Sign-off',
+        confidence: '86% · 1 Eval Delta',
+        summary: '141/142 golden evals pass · +42 tokens/call · KB-218 Eval Policy'
+      },
+      {
+        id: 'PR-4820',
+        title: 'Infra: Upgrade EKS nodegroup IAM policy & Terraform state lock',
+        provider: 'Bitbucket',
+        jira: 'INFRA-884',
+        squad: 'Platform Infra',
+        type: 'Infra',
+        mcpTools: 'get_jira_cab · get_tf_plan · search_kb · checkov',
+        skill: 'Terraform / Infra Policy Guard',
+        status: 'Queued',
+        confidence: 'Pending Scan',
+        summary: '2 IAM policies modified · 0 destroyed · KB-089 Least-Priv Standard'
+      },
+      {
+        id: 'PR-4818',
+        title: 'Feature: Add streaming NDJSON export endpoint for squad metrics',
+        provider: 'Bitbucket',
+        jira: 'PLAT-1438',
+        squad: 'Core API',
+        type: 'Feature',
+        mcpTools: 'get_jira_ac · get_pr_diff · search_kb · get_ci',
+        skill: 'Feature & Test Delta Reviewer',
+        status: 'AI Approved',
+        confidence: '96% · Tests Verified',
+        summary: '11 files · Coverage +1.4% (94.8%) · KB-152 Streaming Contract'
+      },
+      {
+        id: 'PR-4817',
+        title: 'Change: Deprecate v1 webhook payload field legacy_repo_slug',
+        provider: 'GitHub',
+        jira: 'PLAT-1429',
+        squad: 'Frontend & SDK',
+        type: 'Change',
+        mcpTools: 'get_jira_rfc · get_schema_diff · search_kb',
+        skill: 'API & Schema Change Auditor',
+        status: 'Reviewing',
+        confidence: '91% · Checking',
+        summary: '18/18 consumer contract tests green · KB-077 90-day Sunset'
+      },
+      {
+        id: 'PR-4815',
+        title: 'Feature: Vectorized ClickHouse aggregation for DORA lead-time',
+        provider: 'GitHub',
+        jira: 'QENG-519',
+        squad: 'Query Engine',
+        type: 'Feature',
+        mcpTools: 'get_jira_ac · get_pr_diff · get_bench',
+        skill: 'Feature & Test Delta Reviewer',
+        status: 'AI Approved',
+        confidence: '97% · +38% Faster',
+        summary: 'p95 84ms (<120ms target) · 96.2% coverage · KB-301 Playbook'
+      }
+    ];
+
+    let activeType = 'all';
+    let selectedId = 'PR-4819';
+
+    function typeBadgeClass(type) {
+      if (type === 'Hotfix') return 'bg-error-container text-on-error-container';
+      if (type === 'Feature') return 'bg-primary-container text-on-primary-container';
+      if (type === 'Infra') return 'bg-warning-container text-on-warning-container';
+      if (type === 'Prompt Changes') return 'bg-secondary-container text-on-secondary-container';
+      return 'bg-surface-container text-on-surface';
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'AI Approved') return 'bg-success-container text-on-success-container';
+      if (status === 'Needs Human Sign-off') return 'bg-warning-container text-on-warning-container';
+      if (status === 'Reviewing') return 'bg-primary-container text-on-primary-container';
+      return 'bg-surface-container text-on-surface-variant';
+    }
+
+    function setTypeFilter(type) {
+      activeType = type;
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-type') === type;
+        btn.className = isCurrent
+          ? 'type-pill px-gutter-sm py-1 rounded bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap'
+          : 'type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap';
+      });
+      renderQueue();
+    }
+
+    function renderMcpDiagram() {
+      const item = QUEUE_ITEMS.find(x => x.id === selectedId) || QUEUE_ITEMS[0];
+      if (!item) return;
+
+      const rightPaths = SKILLS.map((s, idx) => {
+        const yEnd = 36 + idx * 62;
+        const isMatch = s.type === item.type;
+        const stroke = isMatch ? '#0C66E4' : '#DFE1E6';
+        const width = isMatch ? '2.5' : '1.5';
+        return `<path d="M 0 160 C 38 160, 32 ${yEnd}, 72 ${yEnd}" stroke="${stroke}" stroke-width="${width}" fill="none" />`;
+      }).join('');
+
+      document.getElementById('mcp-showcase').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">hub</span>
+            <h2 class="font-title text-title-md text-on-surface">PulsePR MCP Server — Context Convergence &amp; AI Skill Routing</h2>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-primary font-semibold">${item.id}</span>
+            <span class="px-2 py-0.5 rounded-sm ${typeBadgeClass(item.type)} font-label text-label-sm whitespace-nowrap">${item.type}</span>
+            <span class="px-2 py-0.5 rounded-sm ${statusBadgeClass(item.status)} font-label text-label-sm whitespace-nowrap">${item.status}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 items-center gap-0">
+          <!-- Left Column: 4 MCP Context Sources -->
+          <div class="col-span-3 flex flex-col gap-gutter-sm">
+            <div class="p-gutter-sm rounded bg-surface-container-lowest border border-secondary/40 flex items-center justify-between">
+              <div class="min-w-0">
+                <div class="font-label text-label-sm text-on-surface">Jira Issues &amp; AC</div>
+                <div class="font-mono text-mono-sm text-on-surface-variant truncate">mcp://get_jira_ac · ${item.jira}</div>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-secondary shrink-0" aria-hidden="true">check_circle</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-lowest border border-secondary/40 flex items-center justify-between">
+              <div class="min-w-0">
+                <div class="font-label text-label-sm text-on-surface">${item.provider} Diff &amp; AST</div>
+                <div class="font-mono text-mono-sm text-on-surface-variant truncate">mcp://get_pr_diff</div>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-secondary shrink-0" aria-hidden="true">check_circle</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-lowest border border-secondary/40 flex items-center justify-between">
+              <div class="min-w-0">
+                <div class="font-label text-label-sm text-on-surface">Knowledge Base</div>
+                <div class="font-mono text-mono-sm text-on-surface-variant truncate">mcp://search_kb_docs</div>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-secondary shrink-0" aria-hidden="true">check_circle</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-lowest border border-secondary/40 flex items-center justify-between">
+              <div class="min-w-0">
+                <div class="font-label text-label-sm text-on-surface">CI/CD &amp; Sonar Gate</div>
+                <div class="font-mono text-mono-sm text-on-surface-variant truncate">mcp://get_ci_signals</div>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-secondary shrink-0" aria-hidden="true">check_circle</span>
+            </div>
+          </div>
+
+          <!-- Left Converging SVG Connectors -->
+          <div class="col-span-1 flex items-center justify-center" aria-hidden="true">
+            <svg viewBox="0 0 72 280" class="w-full h-64">
+              <path d="M 0 35 C 36 35, 36 140, 72 140" stroke="#1B7650" stroke-width="2" fill="none" />
+              <path d="M 0 105 C 36 105, 36 140, 72 140" stroke="#1B7650" stroke-width="2" fill="none" />
+              <path d="M 0 175 C 36 175, 36 140, 72 140" stroke="#1B7650" stroke-width="2" fill="none" />
+              <path d="M 0 245 C 36 245, 36 140, 72 140" stroke="#1B7650" stroke-width="2" fill="none" />
+            </svg>
+          </div>
+
+          <!-- Center Hub: PulsePR MCP Engine -->
+          <div class="col-span-4 p-gutter-lg rounded bg-surface-container-lowest border-2 border-primary flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-sm bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">PulsePR MCP Router</span>
+              <span class="font-mono text-mono-sm text-secondary whitespace-nowrap">1.8s gather</span>
+            </div>
+            <div class="font-title text-title-md text-on-surface">${item.id} · ${item.squad}</div>
+            <div class="font-body text-body-sm text-on-surface-variant">${item.summary}</div>
+            <div class="pt-gutter-xs border-t border-outline-variant flex flex-wrap gap-1">
+              ${SKILLS.map(s => `
+                <span class="px-1.5 py-0.5 rounded-sm font-label text-label-sm whitespace-nowrap ${s.type === item.type ? typeBadgeClass(s.type) : 'bg-surface-container text-on-surface-variant'}">${s.type}</span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Right Fanning SVG Connectors -->
+          <div class="col-span-1 flex items-center justify-center" aria-hidden="true">
+            <svg viewBox="0 0 72 320" class="w-full h-72">
+              ${rightPaths}
+            </svg>
+          </div>
+
+          <!-- Right Column: 5 Specialized AI Skill Agents -->
+          <div class="col-span-3 flex flex-col gap-gutter-xs">
+            ${SKILLS.map(s => {
+              const active = s.type === item.type;
+              return `
+                <button type="button" onclick="setTypeFilter('${s.type}')" class="text-left p-gutter-sm rounded border transition-colors ${active ? 'bg-primary-container/60 border-primary' : 'bg-surface-container-lowest border-outline-variant hover:border-primary/40'} flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-label text-label-sm text-on-surface truncate">${s.name}</div>
+                    <div class="font-mono text-mono-sm text-on-surface-variant truncate">${s.meta}</div>
+                  </div>
+                  <span class="material-symbols-outlined text-[16px] shrink-0 ${active ? 'text-primary' : 'text-on-surface-variant'}" aria-hidden="true">${active ? 'bolt' : 'smart_toy'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQueue() {
+      const q = document.getElementById('queue-search').value.trim().toLowerCase();
+      const filtered = QUEUE_ITEMS.filter(item => {
+        const mt = activeType === 'all' || item.type === activeType;
+        const mq = !q || item.id.toLowerCase().includes(q) || item.title.toLowerCase().includes(q) || item.jira.toLowerCase().includes(q) || item.skill.toLowerCase().includes(q);
+        return mt && mq;
+      });
+
+      document.getElementById('queue-table-body').innerHTML = filtered.map(item => {
+        const isSelected = item.id === selectedId;
+        return `
+          <tr onclick="selectQueueItem('${item.id}')" class="cursor-pointer ${isSelected ? 'bg-primary-container/30' : 'hover:bg-surface-container-low'}">
+            <td class="px-gutter-md py-3">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-primary font-semibold whitespace-nowrap">${item.id}</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">· ${item.jira}</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm whitespace-nowrap">${item.provider}</span>
+              </div>
+              <div class="font-title text-body-sm font-medium text-on-surface pt-0.5">${item.title}</div>
+            </td>
+            <td class="px-gutter-md py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-sm ${typeBadgeClass(item.type)} font-label text-label-sm whitespace-nowrap">${item.type}</span>
+            </td>
+            <td class="px-gutter-md py-3 font-mono text-mono-sm text-on-surface-variant">${item.mcpTools}</td>
+            <td class="px-gutter-md py-3 font-label text-label-sm text-on-surface whitespace-nowrap">${item.skill}</td>
+            <td class="px-gutter-md py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-sm ${statusBadgeClass(item.status)} font-label text-label-sm whitespace-nowrap">${item.status}</span>
+            </td>
+            <td class="px-gutter-md py-3 text-right whitespace-nowrap">
+              <a href="../pr-detail-tabbed/PRDetailTabbed.html" onclick="event.stopPropagation()" class="px-gutter-sm py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container whitespace-nowrap">Open PR</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderMcpDiagram();
+    }
+
+    function selectQueueItem(id) {
+      selectedId = id;
+      renderQueue();
+    }
+
+    function runNextInQueue() {
+      const queued = QUEUE_ITEMS.find(x => x.status === 'Queued');
+      if (queued) {
+        queued.status = 'Reviewing';
+        selectedId = queued.id;
+        renderQueue();
+        showToast(`${queued.id} routed via MCP to ${queued.skill}`);
+      } else {
+        showToast('All queued PRs are actively reviewing or completed.');
+      }
+    }
+
+    function openCreatePrModal() { document.getElementById('create-pr-modal').classList.remove('hidden'); }
+    function closeCreatePrModal() { document.getElementById('create-pr-modal').classList.add('hidden'); }
+    function openOnboardingModal() { document.getElementById('onboarding-modal').classList.remove('hidden'); }
+    function closeOnboardingModal() { document.getElementById('onboarding-modal').classList.add('hidden'); }
+
+    function submitCreatePr(e) {
+      e.preventDefault();
+      const type = document.getElementById('new-pr-type').value;
+      const jira = document.getElementById('new-pr-jira').value.trim() || 'PLAT-1452';
+      const title = document.getElementById('new-pr-title').value.trim() || 'New queued PR';
+      const matched = SKILLS.find(s => s.type === type) || SKILLS[1];
+      const newId = 'PR-' + (4822 + QUEUE_ITEMS.length);
+      QUEUE_ITEMS.unshift({
+        id: newId,
+        title: `${type}: ${title}`,
+        provider: 'Bitbucket',
+        jira,
+        squad: 'Core API',
+        type,
+        mcpTools: 'get_jira_ac · get_pr_diff · search_kb · get_ci',
+        skill: matched.name,
+        status: 'Queued',
+        confidence: 'Context Loaded',
+        summary: `${jira} · Newly enqueued ${type} PR routed via PulsePR MCP Server`
+      });
+      selectedId = newId;
+      closeCreatePrModal();
+      renderQueue();
+      showToast(`${newId} enqueued and routed to ${matched.name}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    renderQueue();
+  </script>
+
+
+</body></html>

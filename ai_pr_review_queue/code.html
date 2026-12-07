@@ -1,0 +1,836 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — AI PR Review Queue</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Jira Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call_split</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface">PulsePR</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">AI PR Review Queue · Auto-Context, Change Classification &amp; Skill Routing</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div role="group" aria-label="Queue layout switcher" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+            <span class="px-gutter-sm py-1 rounded-sm font-label text-label-sm bg-surface-container-lowest text-primary whitespace-nowrap">Pipeline View</span>
+            <a href="../pr-queue-mcp/AIReviewQueueMCPWorkflow.html" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">MCP Hub Diagram</a>
+            <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Flow Graphs</a>
+          </div>
+          <button type="button" onclick="openOnboardingModal()" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">help</span>
+            <span>Quickstart</span>
+          </button>
+          <button type="button" onclick="openCreatePrModal()" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span>Create PR / Audit</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-0">
+      <!-- Jira Left Sidebar -->
+      <aside aria-label="Project navigation" class="w-52 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-lg">
+        <nav class="flex flex-col gap-0.5">
+          <span class="px-gutter-sm pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workspace</span>
+          <a href="../developer-view/DeveloperWorkspaceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span>Developer View</span>
+          </a>
+          <a href="../team-lead-squad/TeamLeadSquadView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">supervisor_account</span>
+            <span>Team Lead (Squads)</span>
+          </a>
+          <a href="../repo-view/RepoView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_data</span>
+            <span>Repositories</span>
+          </a>
+          <span aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+            <span>AI PR Queue</span>
+          </span>
+          <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span>PR Flow Graphs</span>
+          </a>
+          <a href="../ci-coverage/TestCoverageAndCIPipeline.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+            <span>Coverage &amp; CI/CD</span>
+          </a>
+          <a href="../knowledge-base/KnowledgeBaseView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            <span>Knowledge Base</span>
+          </a>
+          <a href="../playbooks/PlaybooksView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">playlist_play</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="../pr-kanban-sidebar/PRKanbanJiraSidebar.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span>Kanban Board</span>
+          </a>
+
+          <span class="px-gutter-sm pt-4 pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Settings</span>
+          <a href="../admin-settings/AdminGovernanceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin &amp; Policies</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main AI PR Queue -->
+      <main class="flex-1 min-w-0 p-gutter-xl pb-24 flex flex-col gap-gutter-lg bg-surface">
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-body text-body-sm text-on-surface-variant">Spaces / analytics-platform / Automated AI Review Queue</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">AI PR Review Queue</h1>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" onclick="runNextInQueue()" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              <span>Process Next Queued PR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Metric Summary Strip -->
+        <section aria-label="AI queue summary metrics" class="grid grid-cols-4 gap-gutter-md">
+          <div class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">Queued for AI</span>
+            <span class="font-headline text-headline-md text-on-surface whitespace-nowrap">6 PRs Active</span>
+            <span class="font-body text-body-sm text-primary whitespace-nowrap">2 reviewing · 2 queued · 2 done</span>
+          </div>
+          <div class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">Auto-Classified</span>
+            <span class="font-headline text-headline-md text-on-surface whitespace-nowrap">5 Change Types</span>
+            <span class="font-body text-body-sm text-on-surface-variant whitespace-nowrap">Hotfix · Feature · Infra · Change · Prompt</span>
+          </div>
+          <div class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">Avg Context Gather</span>
+            <span class="font-headline text-headline-md text-on-surface whitespace-nowrap">1.8s</span>
+            <span class="font-body text-body-sm text-secondary whitespace-nowrap">Jira + Diff + KB + CI loaded</span>
+          </div>
+          <div class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">AI Review Pass Rate</span>
+            <span class="font-headline text-headline-md text-on-surface whitespace-nowrap">94.2%</span>
+            <span class="font-body text-body-sm text-secondary whitespace-nowrap">10,000-seat guardrails active</span>
+          </div>
+        </section>
+
+        <!-- New-Age Interactive AI PR Review Flow Diagram -->
+        <section id="ai-flow-diagram" aria-label="AI PR review pipeline flow" class="rounded bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Populated dynamically by renderFlowDiagram() -->
+        </section>
+
+        <!-- Classification Filter Bar -->
+        <section aria-label="Classification filters" class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" data-type="all" onclick="setTypeFilter(&#39;all&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap">All Types (6)</button>
+            <button type="button" data-type="Hotfix" onclick="setTypeFilter(&#39;Hotfix&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Hotfix (1)</button>
+            <button type="button" data-type="Feature" onclick="setTypeFilter(&#39;Feature&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Feature (2)</button>
+            <button type="button" data-type="Infra" onclick="setTypeFilter(&#39;Infra&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Infra (1)</button>
+            <button type="button" data-type="Change" onclick="setTypeFilter(&#39;Change&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Change (1)</button>
+            <button type="button" data-type="Prompt Changes" onclick="setTypeFilter(&#39;Prompt Changes&#39;)" class="type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap">Prompt Changes (1)</button>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <select id="provider-filter" onchange="renderQueue()" class="px-gutter-sm py-1 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface">
+              <option value="all">All Providers</option>
+              <option value="Bitbucket">Bitbucket</option>
+              <option value="GitHub">GitHub</option>
+            </select>
+            <div class="relative">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="queue-search" type="search" oninput="renderQueue()" placeholder="Search PR, Jira key, AI skill..." class="w-56 pl-8 pr-gutter-sm py-1 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+            </div>
+          </div>
+        </section>
+
+        <!-- AI PR Review Queue Table -->
+        <section aria-label="AI PR review queue" class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant font-label text-label-sm text-on-surface-variant uppercase">
+                <tr>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">PR &amp; Jira Context</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">Change Type</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">Context Loaded</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">Assigned AI Skill</th>
+                  <th class="px-gutter-md py-3 whitespace-nowrap">Queue Status</th>
+                  <th class="px-gutter-md py-3 text-right whitespace-nowrap">Action</th>
+                </tr>
+              </thead>
+              <tbody id="queue-table-body" class="divide-y divide-outline-variant text-body-sm">
+                <!-- Populated by script -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Selected PR Context & AI Skill Inspector Panel -->
+        <section id="inspector-panel" aria-label="Selected PR context and AI skill inspector" class="rounded bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Populated by script -->
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create PR / Audit Modal -->
+  <div id="create-pr-modal" role="dialog" aria-modal="true" aria-labelledby="create-pr-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <form onsubmit="submitCreatePr(event)" class="w-full max-w-lg rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="create-pr-title" class="font-title text-title-md text-on-surface">Create PR &amp; Enqueue AI Review</h2>
+        <button type="button" onclick="closeCreatePrModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Change Type</span>
+            <select id="new-pr-type" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+              <option value="Feature">Feature</option>
+              <option value="Hotfix">Hotfix</option>
+              <option value="Infra">Infra</option>
+              <option value="Change">Change</option>
+              <option value="Prompt Changes">Prompt Changes</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Jira Issue Key</span>
+            <input id="new-pr-jira" type="text" value="PLAT-1449" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">PR Title</span>
+          <input id="new-pr-title" type="text" value="Add Bitbucket webhook retry backoff &amp; unit tests" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+        </label>
+        <div class="pt-1 flex flex-col gap-gutter-xs">
+          <label class="flex items-center gap-gutter-sm cursor-pointer"><input type="checkbox" checked class="rounded-sm border-outline-variant text-primary"><span>Auto-fetch Jira AC, Bitbucket/GitHub diff &amp; Knowledge Base doc</span></label>
+          <label class="flex items-center gap-gutter-sm cursor-pointer"><input type="checkbox" checked class="rounded-sm border-outline-variant text-primary"><span>Route to specialized AI review skill by change type</span></label>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeCreatePrModal()" class="px-gutter-md py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface">Cancel</button>
+        <button type="submit" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Enqueue AI Review</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Quickstart Modal -->
+  <div id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-xl rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="onboarding-title" class="font-title text-title-md text-on-surface">PulsePR Quickstart — How AI PR Queue Works</h2>
+        <button type="button" onclick="closeOnboardingModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">1. Auto-Gather Context</span>
+          <span class="text-on-surface-variant">Every Bitbucket or GitHub PR pulls Jira acceptance criteria, diff scope, linked Knowledge Base docs, and CI/CD test results.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">2. Classify Change Type &amp; Route AI Skill</span>
+          <span class="text-on-surface-variant">PulsePR distinguishes Hotfix, Feature, Infra, Change, and Prompt Changes so each PR runs with the right AI skill and guardrails.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">3. Inspect, Re-Run, or Sign Off</span>
+          <span class="text-on-surface-variant">Click any queued PR to inspect the exact context fed to the AI, switch skills, or jump straight into PR Detail.</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeOnboardingModal()" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-50 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <script>
+    const QUEUE_ITEMS = [
+      {
+        id: 'PR-4819',
+        title: 'Hotfix: Clamp null tenant_id in ingest-gateway auth middleware',
+        provider: 'Bitbucket',
+        repo: 'analytics-platform/ingest-gateway',
+        jira: 'PLAT-1441',
+        squad: 'Core API',
+        type: 'Hotfix',
+        contextSources: 'Jira P1 + Diff (2 files) + Rollback KB + CI Pass',
+        skill: 'Hotfix & Rollback Safety',
+        skillVersion: 'v3.2 · Strict P0/P1',
+        status: 'Reviewing',
+        confidence: '98% · Low Blast Radius',
+        jiraContext: 'PLAT-1441 (P1 Incident): Reject empty tenant_id before token cache lookup; zero schema changes.',
+        diffContext: '2 files changed (+18 / -4) in src/auth/tenantGuard.go and tenantGuard_test.go.',
+        kbContext: 'KB-104: Auth Gateway Rollback & Canary Verification Runbook (v4.1).',
+        ciContext: 'Bitbucket Pipelines #9912 Passed · 2 new unit tests added · Sonar Grade A.',
+        guardrails: [
+          'Verify blast radius is isolated to auth middleware with zero DB migration',
+          'Confirm regression unit test reproduces P1 null-tenant_id failure mode',
+          'Validate instant feature-flag / revert path documented in KB-104'
+        ]
+      },
+      {
+        id: 'PR-4821',
+        title: 'Prompt Changes: Tighten SQL-gen system prompt & add 14 eval cases',
+        provider: 'GitHub',
+        repo: 'analytics-platform/ai-copilot',
+        jira: 'AI-312',
+        squad: 'AI Platform',
+        type: 'Prompt Changes',
+        contextSources: 'Jira AC + Prompt Diff + Golden Eval Set (142 cases)',
+        skill: 'Prompt & Eval Regression Reviewer',
+        skillVersion: 'v2.4 · Eval Gate',
+        status: 'Needs Human Sign-off',
+        confidence: '86% · 1 Eval Delta',
+        jiraContext: 'AI-312: Prevent hallucinated ClickHouse window functions in NL-to-SQL assistant.',
+        diffContext: '3 files changed (+64 / -29) in prompts/sql_system.md and evals/clickhouse_golden.json.',
+        kbContext: 'KB-218: Prompt Engineering & Golden Eval Threshold Policy (min 95% pass).',
+        ciContext: 'GitHub Actions Eval Suite: 141/142 passed (99.3%) · Latency +18ms.',
+        guardrails: [
+          'Diff system prompt instructions for injection resistance & schema grounding',
+          'Verify golden eval pass rate >= 95% with zero PII leakage regressions',
+          'Flag token count delta (+42 tokens/call) for human cost sign-off'
+        ]
+      },
+      {
+        id: 'PR-4820',
+        title: 'Infra: Upgrade EKS nodegroup IAM policy & Terraform state lock',
+        provider: 'Bitbucket',
+        repo: 'analytics-platform/cloud-infra',
+        jira: 'INFRA-884',
+        squad: 'Platform Infra',
+        type: 'Infra',
+        contextSources: 'Jira CAB + Terraform Plan + SOC2 Policy KB + Checkov',
+        skill: 'Terraform / Infra Policy Guard',
+        skillVersion: 'v4.0 · SOC2 + Least Priv',
+        status: 'Queued',
+        confidence: 'Pending Plan Scan',
+        jiraContext: 'INFRA-884: Restrict S3 read scope on analytics-prod-eks worker role.',
+        diffContext: '4 files changed (+52 / -19) in terraform/eks/iam.tf and state_lock.tf.',
+        kbContext: 'KB-089: Production IAM Least-Privilege & Terraform Drift Standard.',
+        ciContext: 'Checkov IaC Scan: 0 high/critical · Terraform Plan: 2 modified, 0 destroyed.',
+        guardrails: [
+          'Enforce least-privilege IAM (no wildcard Resource: * on prod buckets)',
+          'Confirm Terraform plan destroys zero stateful resources',
+          'Verify DynamoDB state lock & multi-AZ blast radius boundaries'
+        ]
+      },
+      {
+        id: 'PR-4818',
+        title: 'Feature: Add streaming NDJSON export endpoint for squad metrics',
+        provider: 'Bitbucket',
+        repo: 'analytics-platform/core-api',
+        jira: 'PLAT-1438',
+        squad: 'Core API',
+        type: 'Feature',
+        contextSources: 'Jira AC + Diff (11 files) + API Spec KB + Vitest 94.8%',
+        skill: 'Feature & Test Delta Reviewer',
+        skillVersion: 'v3.5 · Full-Stack',
+        status: 'AI Approved',
+        confidence: '96% · Tests Verified',
+        jiraContext: 'PLAT-1438: Stream squad PR metrics as NDJSON with backpressure & 429 rate limits.',
+        diffContext: '11 files changed (+312 / -41) across routes/export.ts, stream.ts, and export.spec.ts.',
+        kbContext: 'KB-152: Public API Streaming & Pagination Contract Guidelines.',
+        ciContext: 'Bitbucket Pipelines #9908 Passed · Coverage +1.4% (94.8%) · 0 lint errors.',
+        guardrails: [
+          'Check every new exported route against Jira acceptance criteria',
+          'Verify new unit & integration tests cover error & backpressure branches',
+          'Ensure OpenAPI schema & KB-152 API docs stay synchronized'
+        ]
+      },
+      {
+        id: 'PR-4817',
+        title: 'Change: Deprecate v1 webhook payload field legacy_repo_slug',
+        provider: 'GitHub',
+        repo: 'analytics-platform/sdk-ts',
+        jira: 'PLAT-1429',
+        squad: 'Frontend & SDK',
+        type: 'Change',
+        contextSources: 'Jira RFC + Diff (6 files) + Breaking Change KB + SemVer',
+        skill: 'API & Schema Change Auditor',
+        skillVersion: 'v2.9 · Compatibility',
+        status: 'Reviewing',
+        confidence: '91% · Checking Consumers',
+        jiraContext: 'PLAT-1429: Mark legacy_repo_slug deprecated with 90-day sunset header.',
+        diffContext: '6 files changed (+48 / -12) in src/webhooks/types.ts and CHANGELOG.md.',
+        kbContext: 'KB-077: API Deprecation & Backward Compatibility Policy.',
+        ciContext: 'GitHub Actions Passed · Consumer contract tests 18/18 green.',
+        guardrails: [
+          'Verify backward compatibility for existing Bitbucket & GitHub webhook consumers',
+          'Confirm Deprecation & Sunset headers match KB-077 90-day window',
+          'Check SemVer minor bump & migration note in CHANGELOG.md'
+        ]
+      },
+      {
+        id: 'PR-4815',
+        title: 'Feature: Vectorized ClickHouse aggregation for DORA lead-time',
+        provider: 'GitHub',
+        repo: 'analytics-platform/query-engine',
+        jira: 'QENG-519',
+        squad: 'Query Engine',
+        type: 'Feature',
+        contextSources: 'Jira AC + Diff (8 files) + Query Perf KB + Benchmarks',
+        skill: 'Feature & Test Delta Reviewer',
+        skillVersion: 'v3.5 · Rust + Perf',
+        status: 'AI Approved',
+        confidence: '97% · +38% Faster',
+        jiraContext: 'QENG-519: Reduce p95 DORA lead-time query latency below 120ms for 10k seats.',
+        diffContext: '8 files changed (+218 / -94) in src/agg/dora_lead.rs and benches/dora.rs.',
+        kbContext: 'KB-301: ClickHouse Partitioning & Memory Budget Playbook.',
+        ciContext: 'GitHub Actions + Criterion Bench Passed (p95: 84ms) · 96.2% coverage.',
+        guardrails: [
+          'Validate benchmark delta meets p95 < 120ms target for 10,000-seat scale',
+          'Check Rust unsafe blocks (0 found) & memory allocation bounds',
+          'Verify unit tests cover empty-sprint and timezone-boundary edge cases'
+        ]
+      }
+    ];
+
+    let activeType = 'all';
+    let selectedId = 'PR-4819';
+
+    function typeBadgeClass(type) {
+      if (type === 'Hotfix') return 'bg-error-container text-on-error-container';
+      if (type === 'Feature') return 'bg-primary-container text-on-primary-container';
+      if (type === 'Infra') return 'bg-warning-container text-on-warning-container';
+      if (type === 'Prompt Changes') return 'bg-secondary-container text-on-secondary-container';
+      return 'bg-surface-container text-on-surface';
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'AI Approved') return 'bg-success-container text-on-success-container';
+      if (status === 'Needs Human Sign-off') return 'bg-warning-container text-on-warning-container';
+      if (status === 'Reviewing') return 'bg-primary-container text-on-primary-container';
+      return 'bg-surface-container text-on-surface-variant';
+    }
+
+    function setTypeFilter(type) {
+      activeType = type;
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-type') === type;
+        btn.className = isCurrent
+          ? 'type-pill px-gutter-sm py-1 rounded bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap'
+          : 'type-pill px-gutter-sm py-1 rounded bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm whitespace-nowrap';
+      });
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const provider = document.getElementById('provider-filter').value;
+      const q = document.getElementById('queue-search').value.trim().toLowerCase();
+      const filtered = QUEUE_ITEMS.filter(item => {
+        const mt = activeType === 'all' || item.type === activeType;
+        const mp = provider === 'all' || item.provider === provider;
+        const mq = !q || item.id.toLowerCase().includes(q) || item.title.toLowerCase().includes(q) || item.jira.toLowerCase().includes(q) || item.skill.toLowerCase().includes(q) || item.type.toLowerCase().includes(q);
+        return mt && mp && mq;
+      });
+
+      const tbody = document.getElementById('queue-table-body');
+      tbody.innerHTML = filtered.map(item => {
+        const isSelected = item.id === selectedId;
+        return `
+          <tr onclick="selectQueueItem('${item.id}')" class="cursor-pointer ${isSelected ? 'bg-primary-container/30' : 'hover:bg-surface-container-low'}">
+            <td class="px-gutter-md py-3">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-primary font-semibold whitespace-nowrap">${item.id}</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">· ${item.jira}</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm whitespace-nowrap">${item.provider}</span>
+              </div>
+              <div class="font-title text-body-sm font-medium text-on-surface pt-0.5">${item.title}</div>
+            </td>
+            <td class="px-gutter-md py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-sm ${typeBadgeClass(item.type)} font-label text-label-sm whitespace-nowrap">${item.type}</span>
+            </td>
+            <td class="px-gutter-md py-3 font-body text-body-sm text-on-surface-variant">${item.contextSources}</td>
+            <td class="px-gutter-md py-3">
+              <div class="font-label text-label-sm text-on-surface whitespace-nowrap">${item.skill}</div>
+              <div class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">${item.skillVersion}</div>
+            </td>
+            <td class="px-gutter-md py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-sm ${statusBadgeClass(item.status)} font-label text-label-sm whitespace-nowrap">${item.status}</span>
+              <div class="font-mono text-mono-sm text-on-surface-variant pt-0.5 whitespace-nowrap">${item.confidence}</div>
+            </td>
+            <td class="px-gutter-md py-3 text-right whitespace-nowrap">
+              <button type="button" onclick="event.stopPropagation(); selectQueueItem('${item.id}')" class="px-gutter-sm py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container whitespace-nowrap">Inspect Context</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderFlowDiagram();
+      renderInspector();
+    }
+
+    function selectQueueItem(id) {
+      selectedId = id;
+      renderQueue();
+    }
+
+    function renderFlowDiagram() {
+      const item = QUEUE_ITEMS.find(x => x.id === selectedId) || QUEUE_ITEMS[0];
+      if (!item) return;
+
+      const stageActive = item.status === 'Queued' ? 2 : item.status === 'Reviewing' ? 4 : 5;
+      const nodeStyle = (step) => {
+        if (step < stageActive) return 'bg-surface-container-lowest border-secondary/50';
+        if (step === stageActive) return 'bg-primary-container/60 border-primary';
+        return 'bg-surface-container-lowest border-outline-variant opacity-80';
+      };
+      const iconFor = (step) => {
+        if (step < stageActive) return '<span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">check_circle</span>';
+        if (step === stageActive) return '<span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">bolt</span>';
+        return '<span class="material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">schedule</span>';
+      };
+      const arrowSvg = (step) => {
+        const stroke = step < stageActive ? '#1B7650' : step === stageActive ? '#0C66E4' : '#758195';
+        return `<div class="flex items-center justify-center shrink-0 px-0.5" aria-hidden="true"><svg width="22" height="16" viewBox="0 0 22 16" fill="none"><path d="M2 8H18M18 8L13 3M18 8L13 13" stroke="${stroke}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+      };
+
+      document.getElementById('ai-flow-diagram').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_tree</span>
+            <h2 class="font-title text-title-md text-on-surface">Live AI Review Flow — ${item.id} (${item.jira})</h2>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="px-2 py-0.5 rounded-sm ${typeBadgeClass(item.type)} font-label text-label-sm whitespace-nowrap">${item.type}</span>
+            <span class="px-2 py-0.5 rounded-sm ${statusBadgeClass(item.status)} font-label text-label-sm whitespace-nowrap">${item.status}</span>
+          </div>
+        </div>
+
+        <div class="flex items-stretch gap-1">
+          <div class="flex-1 min-w-0 p-gutter-sm rounded border ${nodeStyle(1)} flex flex-col gap-0.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-secondary whitespace-nowrap">01 · Webhook</span>
+              ${iconFor(1)}
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate">${item.provider} PR</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">${item.squad}</span>
+          </div>
+
+          ${arrowSvg(1)}
+
+          <div class="flex-1 min-w-0 p-gutter-sm rounded border ${nodeStyle(2)} flex flex-col gap-0.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-secondary whitespace-nowrap">02 · Context</span>
+              ${iconFor(2)}
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate">Jira + Diff + KB</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">${item.jira} · 1.8s</span>
+          </div>
+
+          ${arrowSvg(2)}
+
+          <div class="flex-1 min-w-0 p-gutter-sm rounded border ${nodeStyle(3)} flex flex-col gap-0.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-primary whitespace-nowrap">03 · Classify</span>
+              ${iconFor(3)}
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate">${item.type}</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">Auto-detected</span>
+          </div>
+
+          ${arrowSvg(3)}
+
+          <div class="flex-1 min-w-0 p-gutter-sm rounded border ${nodeStyle(4)} flex flex-col gap-0.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-primary whitespace-nowrap">04 · AI Skill</span>
+              ${iconFor(4)}
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate">${item.skill}</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">${item.skillVersion}</span>
+          </div>
+
+          ${arrowSvg(4)}
+
+          <div class="flex-1 min-w-0 p-gutter-sm rounded border ${nodeStyle(5)} flex flex-col gap-0.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">05 · Sync</span>
+              ${iconFor(5)}
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate">Jira &amp; KB Gate</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">${item.confidence}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspector() {
+      const item = QUEUE_ITEMS.find(x => x.id === selectedId) || QUEUE_ITEMS[0];
+      if (!item) return;
+
+      document.getElementById('inspector-panel').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-mono text-mono-md text-primary font-semibold">${item.id}</span>
+            <span class="px-2 py-0.5 rounded-sm ${typeBadgeClass(item.type)} font-label text-label-sm whitespace-nowrap">${item.type}</span>
+            <h2 class="font-title text-title-md text-on-surface">Context &amp; AI Skill Inspector — ${item.skill}</h2>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" onclick="rerunAi('${item.id}')" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">refresh</span>
+              <span>Re-run AI Review</span>
+            </button>
+            <a href="../pr-detail-tabbed/PRDetailTabbed.html" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+              <span>Open PR Detail</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Context Fed Into AI Review</span>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-on-surface">Jira Issue &amp; Acceptance Criteria</span>
+              <span class="font-body text-body-sm text-on-surface-variant">${item.jiraContext}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-on-surface">Git Diff Scope (${item.provider})</span>
+              <span class="font-body text-body-sm text-on-surface-variant">${item.diffContext}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-on-surface">Knowledge Base &amp; CI/CD Signal</span>
+              <span class="font-body text-body-sm text-on-surface-variant">${item.kbContext} · ${item.ciContext}</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">AI Skill Guardrails (${item.skillVersion})</span>
+            <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm flex-1 justify-between">
+              <ul class="flex flex-col gap-gutter-xs text-body-sm text-on-surface">
+                ${item.guardrails.map(g => `
+                  <li class="flex items-start gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[16px] text-secondary mt-0.5" aria-hidden="true">check_circle</span>
+                    <span>${g}</span>
+                  </li>
+                `).join('')}
+              </ul>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between text-body-sm">
+                <span class="font-mono text-mono-sm text-on-surface-variant">${item.repo} · ${item.squad}</span>
+                <button type="button" onclick="approveFromQueue('${item.id}')" class="px-gutter-sm py-1 rounded bg-secondary text-on-secondary font-label text-label-sm whitespace-nowrap">Human Sign-off</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runNextInQueue() {
+      const queued = QUEUE_ITEMS.find(x => x.status === 'Queued');
+      if (queued) {
+        queued.status = 'Reviewing';
+        queued.confidence = 'Running · 68%';
+        selectedId = queued.id;
+        renderQueue();
+        showToast(`${queued.id} (${queued.type}) routed to ${queued.skill}`);
+      } else {
+        showToast('All queued PRs are actively reviewing or completed.');
+      }
+    }
+
+    function rerunAi(id) {
+      const item = QUEUE_ITEMS.find(x => x.id === id);
+      if (!item) return;
+      item.status = 'Reviewing';
+      item.confidence = 'Re-running with latest KB';
+      renderQueue();
+      showToast(`Re-running ${item.skill} on ${item.id}`);
+    }
+
+    function approveFromQueue(id) {
+      const item = QUEUE_ITEMS.find(x => x.id === id);
+      if (!item) return;
+      item.status = 'AI Approved';
+      item.confidence = 'Human + AI Signed Off';
+      renderQueue();
+      showToast(`${item.id} signed off and synced to Jira (${item.jira})`);
+    }
+
+    function openCreatePrModal() { document.getElementById('create-pr-modal').classList.remove('hidden'); }
+    function closeCreatePrModal() { document.getElementById('create-pr-modal').classList.add('hidden'); }
+    function openOnboardingModal() { document.getElementById('onboarding-modal').classList.remove('hidden'); }
+    function closeOnboardingModal() { document.getElementById('onboarding-modal').classList.add('hidden'); }
+
+    function submitCreatePr(e) {
+      e.preventDefault();
+      const type = document.getElementById('new-pr-type').value;
+      const jira = document.getElementById('new-pr-jira').value.trim() || 'PLAT-1449';
+      const title = document.getElementById('new-pr-title').value.trim() || 'New queued PR';
+      const skillMap = {
+        'Hotfix': 'Hotfix & Rollback Safety',
+        'Feature': 'Feature & Test Delta Reviewer',
+        'Infra': 'Terraform / Infra Policy Guard',
+        'Change': 'API & Schema Change Auditor',
+        'Prompt Changes': 'Prompt & Eval Regression Reviewer'
+      };
+      const newId = 'PR-' + (4822 + QUEUE_ITEMS.length);
+      QUEUE_ITEMS.unshift({
+        id: newId,
+        title: `${type}: ${title}`,
+        provider: 'Bitbucket',
+        repo: 'analytics-platform/core-api',
+        jira,
+        squad: 'Core API',
+        type,
+        contextSources: 'Jira AC + Diff + Linked KB + CI',
+        skill: skillMap[type],
+        skillVersion: 'v3.5 · Auto-Routed',
+        status: 'Queued',
+        confidence: 'Context Loaded',
+        jiraContext: `${jira}: Newly enqueued ${type} PR with automated context bundle.`,
+        diffContext: '3 files staged for AI diff inspection.',
+        kbContext: 'Auto-matched squad Knowledge Base runbook.',
+        ciContext: 'Bitbucket Pipelines queued.',
+        guardrails: [
+          `Apply ${skillMap[type]} ruleset`,
+          'Verify Jira acceptance criteria & test coverage',
+          'Check Knowledge Base runbook alignment'
+        ]
+      });
+      selectedId = newId;
+      closeCreatePrModal();
+      renderQueue();
+      showToast(`${newId} enqueued with ${skillMap[type]}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    renderQueue();
+  </script>
+
+
+</body></html>

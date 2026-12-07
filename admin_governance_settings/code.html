@@ -1,0 +1,440 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — Admin &amp; Governance Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Jira Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call_split</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface">PulsePR</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">Organization Admin · Policies, Integrations &amp; RBAC</span>
+        </div>
+        <button type="button" onclick="showToast(&#39;Saved organization governance policies&#39;)" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Save Policy Changes</button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-0">
+      <!-- Unified Jira Left Sidebar -->
+      <aside aria-label="Project navigation" class="w-52 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-lg">
+        <nav class="flex flex-col gap-0.5">
+          <span class="px-gutter-sm pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workspace</span>
+          <a href="../developer-view/DeveloperWorkspaceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span>Developer View</span>
+          </a>
+          <a href="../team-lead-squad/TeamLeadSquadView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">supervisor_account</span>
+            <span>Team Lead (Squads)</span>
+          </a>
+          <a href="../repo-view/RepoView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_data</span>
+            <span>Repositories</span>
+          </a>
+          <a href="../pr-queue/AIReviewQueueView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+            <span>AI PR Queue</span>
+          </a>
+          <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span>PR Flow Graphs</span>
+          </a>
+          <a href="../ci-coverage/TestCoverageAndCIPipeline.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            <span>Coverage &amp; CI/CD</span>
+          </a>
+          <a href="../knowledge-base/KnowledgeBaseView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            <span>Knowledge Base</span>
+          </a>
+          <a href="../playbooks/PlaybooksView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">playlist_play</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="../pr-kanban-sidebar/PRKanbanJiraSidebar.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span>Kanban Board</span>
+          </a>
+
+          <span class="px-gutter-sm pt-4 pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Settings</span>
+          <span aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin &amp; Policies</span>
+          </span>
+        </nav>
+      </aside>
+
+      <!-- Main Admin & Governance Content -->
+      <main class="flex-1 min-w-0 p-gutter-xl pb-24 flex flex-col gap-gutter-xl bg-surface">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-body text-body-sm text-on-surface-variant">Spaces / analytics-platform / Space settings</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Admin &amp; Governance Settings</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" onclick="openOnboardingModal()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">rocket_launch</span>
+              <span>10k-Seat Rollout Guide</span>
+            </button>
+            <span class="px-gutter-sm py-1 rounded bg-success-container text-on-success-container font-label text-label-sm">SOC2 · SCIM 10,000 Seats Active</span>
+          </div>
+        </div>
+
+        <!-- 2-Column Top Grid: Quality Gate Policies & Connected Integrations -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left 6 Columns: Merge & Quality Gate Policies -->
+          <section class="lg:col-span-6 p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">PR Merge &amp; Quality Gate Policies</h2>
+              <span class="font-mono text-mono-sm text-on-surface-variant">Enforced org-wide (142 squads)</span>
+            </div>
+
+            <div class="flex flex-col divide-y divide-outline-variant text-body-sm">
+              <label class="py-3 flex items-center justify-between gap-gutter-md cursor-pointer">
+                <div>
+                  <span class="block font-label text-on-surface">Require new tests for new code</span>
+                  <span class="text-on-surface-variant">Blocks merge if new source files have 0 added test cases</span>
+                </div>
+                <input type="checkbox" checked class="rounded-sm border-outline-variant text-primary">
+              </label>
+
+              <label class="py-3 flex items-center justify-between gap-gutter-md cursor-pointer">
+                <div>
+                  <span class="block font-label text-on-surface">Enforce SONAR Quality Gate (Grade A)</span>
+                  <span class="text-on-surface-variant">0 critical bugs/vulnerabilities, ≥ 85% new-code coverage</span>
+                </div>
+                <input type="checkbox" checked class="rounded-sm border-outline-variant text-primary">
+              </label>
+
+              <label class="py-3 flex items-center justify-between gap-gutter-md cursor-pointer">
+                <div>
+                  <span class="block font-label text-on-surface">Require Knowledge Base doc check on PR</span>
+                  <span class="text-on-surface-variant">Prompts author to draft or update KB when core APIs change</span>
+                </div>
+                <input type="checkbox" checked class="rounded-sm border-outline-variant text-primary">
+              </label>
+
+              <div class="py-3 flex items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="block font-label text-on-surface">Review SLA Escalation Threshold</span>
+                  <span class="text-on-surface-variant">Auto-triggers Squad Lead Playbook alert</span>
+                </div>
+                <span class="px-gutter-sm py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm">12 hours</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right 6 Columns: Connected Integrations (Jira, Bitbucket, GitHub, CI/CD) -->
+          <section class="lg:col-span-6 p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Connected Integrations</h2>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">7 Healthy</span>
+            </div>
+
+            <div class="flex flex-col divide-y divide-outline-variant text-body-sm">
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div><span class="block font-label text-on-surface">Jira Cloud &amp; Data Center</span><span class="font-mono text-mono-sm text-on-surface-variant">Issue-to-PR smart linking · Sprint &amp; SLA sync</span></div>
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+                  <button type="button" onclick="openIntegrationModal(&#39;Jira Cloud &amp; Data Center&#39;)" class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface hover:border-primary">Configure</button>
+                </div>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div><span class="block font-label text-on-surface">Bitbucket Cloud &amp; Server</span><span class="font-mono text-mono-sm text-on-surface-variant">PR webhooks · Bitbucket Pipelines · Branch rules</span></div>
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+                  <button type="button" onclick="openIntegrationModal(&#39;Bitbucket Cloud &amp; Server&#39;)" class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface hover:border-primary">Configure</button>
+                </div>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div><span class="block font-label text-on-surface">GitHub Enterprise</span><span class="font-mono text-mono-sm text-on-surface-variant">Webhooks · CODEOWNERS sync</span></div>
+                <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div><span class="block font-label text-on-surface">Jenkins &amp; GitHub Actions</span><span class="font-mono text-mono-sm text-on-surface-variant">CI/CD pipeline &amp; canary telemetry</span></div>
+                <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div><span class="block font-label text-on-surface">SonarQube Cloud</span><span class="font-mono text-mono-sm text-on-surface-variant">Static analysis &amp; coverage delta</span></div>
+                <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div><span class="block font-label text-on-surface">Confluence / PulsePR KB</span><span class="font-mono text-mono-sm text-on-surface-variant">Bi-directional PR doc drafting</span></div>
+                <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Synced</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div><span class="block font-label text-on-surface">Slack &amp; PagerDuty</span><span class="font-mono text-mono-sm text-on-surface-variant">Playbook &amp; SLA escalation alerts</span></div>
+                <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Active</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Roles & Squad Access Table (RBAC) -->
+        <section class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+            <h2 class="font-title text-title-md text-on-surface">Roles &amp; Permissions (RBAC)</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant">6 active members across 3 squads</span>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant font-label text-label-sm text-on-surface-variant uppercase">
+              <tr>
+                <th class="px-gutter-lg py-2.5">Role</th>
+                <th class="px-gutter-lg py-2.5">Members</th>
+                <th class="px-gutter-lg py-2.5">Merge &amp; Override</th>
+                <th class="px-gutter-lg py-2.5">KB &amp; Playbooks</th>
+                <th class="px-gutter-lg py-2.5">Policy Admin</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant text-body-sm">
+              <tr>
+                <td class="px-gutter-lg py-3 font-label text-on-surface">Org Admin</td>
+                <td class="px-gutter-lg py-3">Alex Rivera</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-secondary">Full + Override</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-secondary">Publish &amp; Edit</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-secondary">Allowed</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-3 font-label text-on-surface">Squad Lead</td>
+                <td class="px-gutter-lg py-3">Maya Lin, Liam Chen</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-secondary">Approve &amp; Merge</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-secondary">Publish &amp; Run</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface-variant">Squad Scope</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-3 font-label text-on-surface">Developer / Reviewer</td>
+                <td class="px-gutter-lg py-3">Devon Brooks, Priya Nair, Samira Patel</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface-variant">PR Review Only</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface-variant">Draft KB &amp; Run</td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface-variant">Read Only</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" role="status" class="hidden fixed bottom-6 right-6 z-50 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <!-- Jira / Bitbucket Integration Configuration Modal -->
+  <div id="integration-modal" role="dialog" aria-modal="true" aria-labelledby="integration-modal-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-lg rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="integration-modal-title" class="font-title text-title-md text-on-surface">Configure Integration</h2>
+        <button type="button" onclick="closeIntegrationModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Workspace / Instance URL</span>
+          <input id="integration-url" type="text" value="https://analytics-platform.atlassian.net" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Smart Linking &amp; Webhook Rule</span>
+          <input id="integration-rule" type="text" value="Auto-link [A-Z]+-\d+ keys · Sync PR &amp; Pipeline status" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+        </label>
+        <label class="flex items-center gap-gutter-sm cursor-pointer">
+          <input type="checkbox" checked class="rounded-sm border-outline-variant text-primary">
+          <span>Enforce Bitbucket Pipelines &amp; Jira Issue status before merge</span>
+        </label>
+        <label class="flex items-center gap-gutter-sm cursor-pointer">
+          <input type="checkbox" checked class="rounded-sm border-outline-variant text-primary">
+          <span>Sync 10,000-seat SCIM groups &amp; CODEOWNERS automatically</span>
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeIntegrationModal()" class="px-gutter-md py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface">Cancel</button>
+        <button type="button" onclick="saveIntegrationModal()" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Save &amp; Test Webhook</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10k-Seat Enterprise Rollout & Onboarding Guide Modal -->
+  <div id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-modal-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-xl rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="onboarding-modal-title" class="font-title text-title-md text-on-surface">10,000-Seat Rollout &amp; Onboarding Guide</h2>
+        <button type="button" onclick="closeOnboardingModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">Step 1 · Connect Jira, Bitbucket &amp; GitHub</span>
+          <span class="text-on-surface-variant">Link your Atlassian Jira workspace and Bitbucket / GitHub orgs via SCIM so all 142 squads and 10,000 seats map automatically.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">Step 2 · Enable Test &amp; CI/CD Guardrails</span>
+          <span class="text-on-surface-variant">Turn on “Require new tests for new code” and SONAR Grade A gates once at the org level—every squad inherits them with zero per-repo setup.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">Step 3 · Activate Knowledge Base &amp; Playbooks</span>
+          <span class="text-on-surface-variant">Developers see inline KB drafts and one-click Playbooks inside every PR review so onboarding new engineers takes minutes.</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeOnboardingModal()" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentIntegration = 'Jira Cloud & Data Center';
+    function openIntegrationModal(name) {
+      currentIntegration = name;
+      document.getElementById('integration-modal-title').textContent = 'Configure ' + name;
+      document.getElementById('integration-url').value = name.includes('Bitbucket')
+        ? 'https://bitbucket.org/analytics-platform'
+        : 'https://analytics-platform.atlassian.net';
+      document.getElementById('integration-modal').classList.remove('hidden');
+    }
+    function closeIntegrationModal() {
+      document.getElementById('integration-modal').classList.add('hidden');
+    }
+    function saveIntegrationModal() {
+      closeIntegrationModal();
+      showToast(currentIntegration + ' webhook & sync verified');
+    }
+    function openOnboardingModal() {
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+    }
+    function closeOnboardingModal() {
+      document.getElementById('onboarding-modal').classList.add('hidden');
+    }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+  </script>
+
+
+</body></html>

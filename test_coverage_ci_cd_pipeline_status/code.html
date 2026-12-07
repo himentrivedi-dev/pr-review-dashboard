@@ -1,0 +1,638 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — Test Coverage &amp; CI/CD Pipeline Status</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call_split</span>
+            </div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">PulsePR</span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">analytics-platform / core-api · Test Coverage &amp; CI/CD</span>
+        </div>
+
+        <!-- Audit Filter Pills -->
+        <div role="group" aria-label="Audit status filter" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+          <button type="button" data-audit-filter="all" onclick="setAuditFilter(&#39;all&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface whitespace-nowrap">All PRs</button>
+          <button type="button" data-audit-filter="missing-tests" onclick="setAuditFilter(&#39;missing-tests&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Missing Tests</button>
+          <button type="button" data-audit-filter="ci-not-run" onclick="setAuditFilter(&#39;ci-not-run&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">CI Not Run / Failed</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-0">
+      <!-- Unified Jira Left Sidebar -->
+      <aside aria-label="Project navigation" class="w-52 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-lg">
+        <nav class="flex flex-col gap-0.5">
+          <span class="px-gutter-sm pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workspace</span>
+          <a href="../developer-view/DeveloperWorkspaceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span>Developer View</span>
+          </a>
+          <a href="../team-lead-squad/TeamLeadSquadView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">supervisor_account</span>
+            <span>Team Lead (Squads)</span>
+          </a>
+          <a href="../repo-view/RepoView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_data</span>
+            <span>Repositories</span>
+          </a>
+          <a href="../pr-queue/AIReviewQueueView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+            <span>AI PR Queue</span>
+          </a>
+          <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span>PR Flow Graphs</span>
+          </a>
+          <span aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            <span>Coverage &amp; CI/CD</span>
+          </span>
+          <a href="../knowledge-base/KnowledgeBaseView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            <span>Knowledge Base</span>
+          </a>
+          <a href="../playbooks/PlaybooksView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">playlist_play</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="../pr-kanban-sidebar/PRKanbanJiraSidebar.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span>Kanban Board</span>
+          </a>
+
+          <span class="px-gutter-sm pt-4 pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Settings</span>
+          <a href="../admin-settings/AdminGovernanceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin &amp; Policies</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 min-w-0 p-gutter-xl pb-24 flex flex-col gap-gutter-xl bg-surface">
+
+      <!-- 4-Metric Release Gate Summary Strip -->
+      <section aria-label="Test and pipeline summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">New Tests Added</h2>
+            <span class="px-gutter-xs py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">3 Missing</span>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <p id="metric-with-tests" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums whitespace-nowrap">7 / 10 PRs</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant whitespace-nowrap">70% compliant</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">CI/CD Executed</h2>
+            <span class="px-gutter-xs py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm whitespace-nowrap">2 Not Run</span>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <p id="metric-ci-ran" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums whitespace-nowrap">8 / 10 PRs</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant whitespace-nowrap">On latest SHA</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">Code Coverage</h2>
+            <span class="px-gutter-xs py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Target 85%+</span>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums whitespace-nowrap">91.4%</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary whitespace-nowrap">+3.2% vs v2.13</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">SONAR Gate</h2>
+            <span class="px-gutter-xs py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Grade A</span>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums whitespace-nowrap">8 / 10 Pass</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant whitespace-nowrap">0 critical vulns</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- PR Test Additions & CI/CD Execution Audit Table -->
+      <section aria-label="PR test coverage and CI audit table" class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col">
+        <div class="px-gutter-xl py-gutter-lg bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">New Changes vs. Test Cases &amp; CI/CD Audit</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Verify whether each PR added test cases for its new code changes and whether the CI/CD pipeline ran on the latest commit.</p>
+          </div>
+          <span id="audit-count-chip" class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-mono text-mono-sm tabular-nums">Showing 10 PRs</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low/60">
+                <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Pull Request</th>
+                <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Code Diff</th>
+                <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">New Tests Added?</th>
+                <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Suites Covered</th>
+                <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Coverage</th>
+                <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">CI/CD Ran?</th>
+                <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-outline-variant">
+              <!-- Populated by script -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Selected PR Pipeline & Test Delta Inspector -->
+      <section aria-label="Selected PR pipeline breakdown" id="pipeline-inspector" class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col">
+        <!-- Populated by script -->
+      </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-30 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" data-design-text-token="label-lg" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <script>
+    const AUDIT_PRS = [
+      {
+        id: 1428,
+        title: 'Tiered cache invalidation',
+        branch: 'feat/query-cache-tiering',
+        sha: 'a94f2c1',
+        author: 'Maya Lin',
+        codeDiff: '+184 -42 · 4 src',
+        testsAdded: 6,
+        suites: ['Component', 'Unit', 'E2E', 'Accept'],
+        coverage: '95.4%',
+        ciState: 'succeeded',
+        ciLabel: 'Ran · Succeeded (4m 59s)',
+        testFiles: ['tests/query-cache-tiering.spec.ts (+56)', 'tests/e2e/cache-invalidation.e2e.ts (+38)'],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Passed', duration: '42s', variant: 'success' },
+          { name: '2. Component & Unit', status: 'Passed', duration: '1m 48s', variant: 'success' },
+          { name: '3. E2E & Acceptance', status: 'Passed', duration: '1m 10s', variant: 'success' },
+          { name: '4. SONAR Quality Gate', status: 'Grade A', duration: '32s', variant: 'success' },
+          { name: '5. Staging Canary', status: 'Live', duration: '47s', variant: 'success' }
+        ]
+      },
+      {
+        id: 1430,
+        title: 'Stream CSV export chunks',
+        branch: 'fix/csv-export-stream',
+        sha: 'b71c09e',
+        author: 'Devon Brooks',
+        codeDiff: '+118 -76 · 3 src',
+        testsAdded: 0,
+        suites: [],
+        coverage: '61.2%',
+        ciState: 'succeeded',
+        ciLabel: 'Ran · Succeeded (3m 41s)',
+        testFiles: [],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Passed', duration: '38s', variant: 'success' },
+          { name: '2. Component & Unit', status: 'No New Tests', duration: '1m 12s', variant: 'warning' },
+          { name: '3. E2E & Acceptance', status: 'Passed', duration: '58s', variant: 'success' },
+          { name: '4. SONAR Quality Gate', status: '61.2% < 85%', duration: '24s', variant: 'error' },
+          { name: '5. Staging Canary', status: 'Blocked', duration: '—', variant: 'neutral' }
+        ]
+      },
+      {
+        id: 1425,
+        title: 'Worker pool batching',
+        branch: 'perf/worker-pool-batching',
+        sha: 'c48e112',
+        author: 'Alex Rivera',
+        codeDiff: '+210 -64 · 5 src',
+        testsAdded: 8,
+        suites: ['Unit', 'E2E'],
+        coverage: '92.0%',
+        ciState: 'not-run',
+        ciLabel: 'Not Run (New commit)',
+        testFiles: ['tests/worker-pool.spec.ts (+84)'],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '2. Component & Unit', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '3. E2E & Acceptance', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '4. SONAR Quality Gate', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '5. Staging Canary', status: 'Not Run', duration: '—', variant: 'neutral' }
+        ]
+      },
+      {
+        id: 1427,
+        title: 'Fix audit log cursor',
+        branch: 'fix/audit-log-cursor',
+        sha: 'd90a34b',
+        author: 'Samira Patel',
+        codeDiff: '+39 -21 · 2 src',
+        testsAdded: 0,
+        suites: [],
+        coverage: '74.5%',
+        ciState: 'failed',
+        ciLabel: 'Ran · Failed (E2E)',
+        testFiles: [],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Passed', duration: '35s', variant: 'success' },
+          { name: '2. Component & Unit', status: 'Passed', duration: '1m 05s', variant: 'success' },
+          { name: '3. E2E & Acceptance', status: 'Failed (1)', duration: '1m 22s', variant: 'error' },
+          { name: '4. SONAR Quality Gate', status: 'Skipped', duration: '—', variant: 'neutral' },
+          { name: '5. Staging Canary', status: 'Blocked', duration: '—', variant: 'neutral' }
+        ]
+      },
+      {
+        id: 1429,
+        title: 'Upgrade DuckDB worker',
+        branch: 'chore/duckdb-wasm-1-1',
+        sha: 'e12f88c',
+        author: 'Priya Nair',
+        codeDiff: '+45 -38 · 3 src',
+        testsAdded: 3,
+        suites: ['Component', 'E2E'],
+        coverage: '89.1%',
+        ciState: 'running',
+        ciLabel: 'Running (Stage 3/5)',
+        testFiles: ['tests/duckdb-worker.spec.ts (+29)'],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Passed', duration: '41s', variant: 'success' },
+          { name: '2. Component & Unit', status: 'Passed', duration: '1m 30s', variant: 'success' },
+          { name: '3. E2E & Acceptance', status: 'Running', duration: '44s...', variant: 'warning' },
+          { name: '4. SONAR Quality Gate', status: 'Queued', duration: '—', variant: 'neutral' },
+          { name: '5. Staging Canary', status: 'Queued', duration: '—', variant: 'neutral' }
+        ]
+      },
+      {
+        id: 1432,
+        title: 'Ingest rate-limit headers',
+        branch: 'feat/ingest-rate-headers',
+        sha: 'f31b77d',
+        author: 'Alex Rivera',
+        codeDiff: '+67 -12 · 2 src',
+        testsAdded: 4,
+        suites: ['Unit', 'Accept'],
+        coverage: '96.0%',
+        ciState: 'succeeded',
+        ciLabel: 'Ran · Succeeded (3m 52s)',
+        testFiles: ['tests/ingest-rate-limit.spec.ts (+41)'],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Passed', duration: '34s', variant: 'success' },
+          { name: '2. Component & Unit', status: 'Passed', duration: '1m 18s', variant: 'success' },
+          { name: '3. E2E & Acceptance', status: 'Passed', duration: '1m 02s', variant: 'success' },
+          { name: '4. SONAR Quality Gate', status: 'Grade A', duration: '26s', variant: 'success' },
+          { name: '5. Staging Canary', status: 'Live', duration: '32s', variant: 'success' }
+        ]
+      },
+      {
+        id: 1435,
+        title: 'Partition pruning',
+        branch: 'feat/ch-partition-pruning',
+        sha: '99a01c4',
+        author: 'Alex Rivera',
+        codeDiff: '+92 -14 · 3 src',
+        testsAdded: 0,
+        suites: [],
+        coverage: '—',
+        ciState: 'not-run',
+        ciLabel: 'Not Run (Draft PR)',
+        testFiles: [],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '2. Component & Unit', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '3. E2E & Acceptance', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '4. SONAR Quality Gate', status: 'Not Run', duration: '—', variant: 'neutral' },
+          { name: '5. Staging Canary', status: 'Not Run', duration: '—', variant: 'neutral' }
+        ]
+      },
+      {
+        id: 1421,
+        title: 'S3 parquet zstd export',
+        branch: 'feat/parquet-zstd',
+        sha: '44c92a1',
+        author: 'Maya Lin',
+        codeDiff: '+134 -19 · 4 src',
+        testsAdded: 5,
+        suites: ['Unit', 'E2E', 'Accept'],
+        coverage: '94.1%',
+        ciState: 'succeeded',
+        ciLabel: 'Ran · Succeeded (4m 18s)',
+        testFiles: ['tests/parquet-zstd.spec.ts (+62)'],
+        stages: [
+          { name: '1. Build & Typecheck', status: 'Passed', duration: '40s', variant: 'success' },
+          { name: '2. Component & Unit', status: 'Passed', duration: '1m 24s', variant: 'success' },
+          { name: '3. E2E & Acceptance', status: 'Passed', duration: '1m 14s', variant: 'success' },
+          { name: '4. SONAR Quality Gate', status: 'Grade A', duration: '28s', variant: 'success' },
+          { name: '5. Staging Canary', status: 'Live', duration: '32s', variant: 'success' }
+        ]
+      }
+    ];
+
+    let activeFilter = 'all';
+    let selectedPrId = 1428;
+
+    function getBadgeClasses(variant) {
+      if (variant === 'success') return 'bg-success-container text-on-success-container';
+      if (variant === 'warning') return 'bg-warning-container text-on-warning-container';
+      if (variant === 'error') return 'bg-error-container text-on-error-container';
+      return 'bg-surface-container text-on-surface-variant border border-outline-variant';
+    }
+
+    function setAuditFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('[data-audit-filter]').forEach(btn => {
+        const active = btn.getAttribute('data-audit-filter') === filter;
+        btn.className = active
+          ? 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface whitespace-nowrap'
+          : 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap';
+      });
+      renderTable();
+    }
+
+    function selectPr(id) {
+      selectedPrId = id;
+      renderTable();
+      renderInspector();
+    }
+
+    function triggerCi(event, id) {
+      event.stopPropagation();
+      const pr = AUDIT_PRS.find(p => p.id === id);
+      if (!pr) return;
+      pr.ciState = 'running';
+      pr.ciLabel = 'Running (Stage 1/5)';
+      pr.stages[0] = { name: '1. Build & Typecheck', status: 'Running', duration: '12s...', variant: 'warning' };
+      renderTable();
+      if (selectedPrId === id) renderInspector();
+      showToast(`CI/CD pipeline triggered for PR #${id}`);
+    }
+
+    function nudgeDev(event, id) {
+      event.stopPropagation();
+      showToast(`Requested missing test cases from author on PR #${id}`);
+    }
+
+    function renderTable() {
+      const filtered = AUDIT_PRS.filter(pr => {
+        if (activeFilter === 'missing-tests') return pr.testsAdded === 0;
+        if (activeFilter === 'ci-not-run') return pr.ciState === 'not-run' || pr.ciState === 'failed';
+        return true;
+      });
+
+      document.getElementById('audit-count-chip').textContent = `Showing ${filtered.length} of ${AUDIT_PRS.length} PRs`;
+
+      const withTests = AUDIT_PRS.filter(p => p.testsAdded > 0).length;
+      const ciRan = AUDIT_PRS.filter(p => p.ciState !== 'not-run').length;
+      document.getElementById('metric-with-tests').textContent = `${withTests} / ${AUDIT_PRS.length} PRs`;
+      document.getElementById('metric-ci-ran').textContent = `${ciRan} / ${AUDIT_PRS.length} PRs`;
+
+      const tbody = document.getElementById('audit-table-body');
+      tbody.innerHTML = filtered.map(pr => {
+        const isSelected = pr.id === selectedPrId;
+        const testBadge = pr.testsAdded > 0
+          ? `<span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">+${pr.testsAdded} tests added</span>`
+          : `<span class="px-gutter-sm py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm whitespace-nowrap">0 tests added</span>`;
+
+        const suitesHtml = pr.suites.length > 0
+          ? `<div class="flex flex-wrap gap-1">${pr.suites.map(s => `<span class="px-gutter-xs py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm">${s}</span>`).join('')}</div>`
+          : `<span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">None</span>`;
+
+        const ciVariant = pr.ciState === 'succeeded' ? 'success' : pr.ciState === 'running' ? 'warning' : pr.ciState === 'failed' ? 'error' : 'neutral';
+        const ciBadge = `<span class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm whitespace-nowrap ${getBadgeClasses(ciVariant)}">${pr.ciLabel}</span>`;
+
+        let actionBtn = `<button type="button" onclick="selectPr(${pr.id})" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm hover:border-primary whitespace-nowrap">Inspect</button>`;
+        if (pr.ciState === 'not-run' || pr.ciState === 'failed') {
+          actionBtn = `<button type="button" onclick="triggerCi(event, ${pr.id})" class="px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container whitespace-nowrap">Trigger CI</button>`;
+        } else if (pr.testsAdded === 0) {
+          actionBtn = `<button type="button" onclick="nudgeDev(event, ${pr.id})" class="px-gutter-sm py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-sm hover:bg-error hover:text-on-error whitespace-nowrap">Request Tests</button>`;
+        }
+
+        return `
+          <tr onclick="selectPr(${pr.id})" class="cursor-pointer transition-colors duration-state-change ease-state-change ${isSelected ? 'bg-surface-container-low' : 'hover:bg-surface-container-low/50'}">
+            <td class="px-gutter-md py-gutter-sm">
+              <div class="flex flex-col gap-0.5">
+                <div class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums whitespace-nowrap">#${pr.id}</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface whitespace-nowrap">${pr.title}</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">${pr.branch} · ${pr.author}</span>
+              </div>
+            </td>
+            <td class="px-gutter-md py-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">${pr.codeDiff}</span>
+            </td>
+            <td class="px-gutter-md py-gutter-sm">${testBadge}</td>
+            <td class="px-gutter-md py-gutter-sm">${suitesHtml}</td>
+            <td class="px-gutter-md py-gutter-sm">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums ${pr.coverage.startsWith('6') || pr.coverage.startsWith('7') ? 'text-error' : 'text-on-surface'}">${pr.coverage}</span>
+            </td>
+            <td class="px-gutter-md py-gutter-sm">${ciBadge}</td>
+            <td class="px-gutter-md py-gutter-sm text-right">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderInspector() {
+      const pr = AUDIT_PRS.find(p => p.id === selectedPrId) || AUDIT_PRS[0];
+      const inspector = document.getElementById('pipeline-inspector');
+
+      const testDeltaHtml = pr.testFiles.length > 0
+        ? pr.testFiles.map(f => `<div class="px-gutter-md py-gutter-sm rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">${f}</div>`).join('')
+        : `<div class="p-gutter-md rounded bg-error-container text-on-error-container flex items-center gap-gutter-sm">
+             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span>
+             <span data-design-text-token="body-sm" class="font-body text-body-sm">No test files were added or updated for ${pr.codeDiff} of new source code.</span>
+           </div>`;
+
+      inspector.innerHTML = `
+        <div class="px-gutter-xl py-gutter-md bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">account_tree</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Pipeline &amp; Test Delta — PR #${pr.id} (${pr.title})</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Latest SHA: ${pr.sha}</span>
+        </div>
+
+        <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+            ${pr.stages.map(st => `
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">${st.name}</span>
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ${getBadgeClasses(st.variant)}">${st.status}</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${st.duration}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Test Files Modified in This PR</span>
+            <div class="flex flex-wrap gap-gutter-sm">
+              ${testDeltaHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    renderTable();
+    renderInspector();
+  </script>
+
+
+</body></html>

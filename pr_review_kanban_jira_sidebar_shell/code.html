@@ -1,0 +1,658 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — Jira Sidebar Kanban Board</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Jira-Style Global Bar -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" onclick="toggleSidebar()" aria-label="Toggle project sidebar" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dock_to_right</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call_split</span>
+            </div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">PulsePR</span>
+          </div>
+          <div class="relative hidden md:block">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="pr-search" type="search" placeholder="Search #PR, branch, author..." oninput="handleSearch(this.value)" class="w-72 pl-8 pr-gutter-md py-1 rounded bg-surface-container-lowest border border-outline-variant font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div role="group" aria-label="Workflow perspective" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+            <button type="button" data-role-btn="all" onclick="setRoleMode(&#39;all&#39;)" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm bg-primary text-on-primary">Team Board</button>
+            <button type="button" data-role-btn="reviewer" onclick="setRoleMode(&#39;reviewer&#39;)" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">Reviewer Queue</button>
+            <button type="button" data-role-btn="developer" onclick="setRoleMode(&#39;developer&#39;)" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">Developer PRs</button>
+          </div>
+          <button type="button" onclick="openOnboardingModal()" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">help</span>
+            <span>Quickstart</span>
+          </button>
+          <button type="button" onclick="openCreatePrModal()" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span>Create PR / Audit</span>
+          </button>
+          <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center" title="Alex Rivera">AR</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Jira Workspace Body: Collapsible Left Sidebar + Main Canvas -->
+    <div class="flex-1 flex min-h-0">
+      <!-- Collapsible Jira Left Navigation Rail -->
+      <aside id="jira-sidebar" aria-label="Project navigation" class="w-52 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-lg">
+          <!-- Space Header -->
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-1">
+            <span class="w-6 h-6 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">deployed_code</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">analytics-platform</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">core-api · v2.14</span>
+            </div>
+          </div>
+
+          <!-- Primary Views -->
+          <nav aria-label="Space views" class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="px-gutter-sm pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workspace</span>
+            <a href="../developer-view/DeveloperWorkspaceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+              <span>Developer View</span>
+            </a>
+            <a href="../team-lead-squad/TeamLeadSquadView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">supervisor_account</span>
+              <span>Team Lead (Squads)</span>
+            </a>
+            <a href="../repo-view/RepoView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_data</span>
+              <span>Repositories</span>
+            </a>
+            <a href="../pr-queue/AIReviewQueueView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+              <span>AI PR Queue</span>
+            </a>
+            <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+              <span>PR Flow Graphs</span>
+            </a>
+            <a href="../ci-coverage/TestCoverageAndCIPipeline.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span>Coverage &amp; CI/CD</span>
+            </a>
+            <a href="../knowledge-base/KnowledgeBaseView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+              <span>Knowledge Base</span>
+            </a>
+            <a href="../playbooks/PlaybooksView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">playlist_play</span>
+              <span>Playbooks</span>
+            </a>
+            <span aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+              <span>Kanban Board</span>
+            </span>
+
+            <span class="px-gutter-sm pt-3 pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Settings</span>
+            <a href="../admin-settings/AdminGovernanceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+              <span>Admin &amp; Policies</span>
+            </a>
+          </nav>
+
+          <!-- Quick Filters -->
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="px-gutter-sm pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Filters</span>
+            <button type="button" onclick="setRoleMode(&#39;reviewer&#39;)" class="flex items-center justify-between px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm text-left">
+              <span>Assigned to me</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">5</span>
+            </button>
+            <button type="button" onclick="setRoleMode(&#39;all&#39;)" class="flex items-center justify-between px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm text-left">
+              <span>SLA &gt; 12h</span>
+              <span class="font-mono text-mono-sm text-warning">2</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between px-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">All checks passing</span>
+          <span class="w-2 h-2 rounded-full bg-secondary"></span>
+        </div>
+      </aside>
+
+      <!-- Main Board Content -->
+      <main class="flex-1 min-w-0 p-gutter-xl pb-24 flex flex-col gap-gutter-lg bg-surface">
+        <!-- Breadcrumb, Squad Switcher & Jira View Tabs -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span id="board-breadcrumb" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Spaces / analytics-platform / All Squads · Sprint 42</span>
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Squad Jira &amp; PR Board</h1>
+                <span id="active-filter-chip" class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm">12 issues · 12 PRs</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <select id="squad-select" onchange="setSquad(this.value)" aria-label="Select Squad" class="px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface">
+                <option value="all">All Squads (142)</option>
+                <option value="Core API">Core API · PLAT</option>
+                <option value="Query Engine">Query Engine · QENG</option>
+                <option value="Frontend &amp; SDK">Frontend &amp; SDK · WCON</option>
+              </select>
+              <select id="sprint-select" onchange="setSprint(this.value)" aria-label="Select Sprint" class="px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface">
+                <option value="Sprint 42">Sprint 42 (Active)</option>
+                <option value="Sprint 43">Sprint 43 (Planned)</option>
+                <option value="All">All Sprints</option>
+              </select>
+              <a href="../pr-detail-tabbed/PRDetailTabbed.html" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Inspect PR #1428</a>
+            </div>
+          </div>
+
+          <!-- Jira Major View Tabs: Board | Backlog & Sprints | Issue List -->
+          <div class="flex items-center justify-between border-b border-outline-variant pt-1">
+            <nav aria-label="Jira board modes" class="flex items-center gap-gutter-lg">
+              <button type="button" data-view-tab="board" onclick="setJiraView(&#39;board&#39;)" class="pb-2 border-b-2 border-primary font-label text-label-sm text-primary whitespace-nowrap">Kanban Board</button>
+              <button type="button" data-view-tab="backlog" onclick="setJiraView(&#39;backlog&#39;)" class="pb-2 border-b-2 border-transparent font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Backlog &amp; Sprints</button>
+              <button type="button" data-view-tab="list" onclick="setJiraView(&#39;list&#39;)" class="pb-2 border-b-2 border-transparent font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Jira Issue List</button>
+            </nav>
+            <span class="pb-2 font-mono text-mono-sm text-on-surface-variant hidden sm:inline">42 story points committed · Bitbucket &amp; GitHub synced</span>
+          </div>
+        </div>
+
+        <!-- Compact 4-Metric Strip -->
+        <section aria-label="Pull request metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase truncate">Needs Review</span>
+              <span class="px-1.5 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">2 SLA &gt; 12h</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">3 PRs</span>
+          </article>
+          <article class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase truncate">Changes Requested</span>
+              <span class="px-1.5 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm shrink-0">Action</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">2 PRs</span>
+          </article>
+          <article class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase truncate">CI / QA Pipeline</span>
+              <span class="px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm shrink-0">94% pass</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">2 PRs</span>
+          </article>
+          <article class="p-gutter-md rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase truncate">Approved &amp; Ready</span>
+              <span class="px-1.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Merge ready</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">3 PRs</span>
+          </article>
+        </section>
+
+        <!-- VIEW 1: 5-Column Squad Jira & PR Kanban Board -->
+        <section aria-label="PR Kanban columns" id="kanban-board" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-start">
+          <!-- Populated by script -->
+        </section>
+
+        <!-- VIEW 2: Jira Backlog & Sprint Planning -->
+        <section id="backlog-view" class="hidden flex flex-col gap-gutter-lg">
+          <!-- Populated by script -->
+        </section>
+
+        <!-- VIEW 3: Jira Issue + PR List Table -->
+        <section id="list-view" class="hidden rounded bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <!-- Populated by script -->
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const COLUMNS = [
+      { id: 'draft', title: 'Draft', dot: 'bg-outline' },
+      { id: 'review', title: 'Needs Review', dot: 'bg-primary' },
+      { id: 'changes', title: 'Changes Requested', dot: 'bg-error' },
+      { id: 'ci', title: 'CI / QA Check', dot: 'bg-warning' },
+      { id: 'approved', title: 'Approved & Ready', dot: 'bg-secondary' }
+    ];
+
+    const PRS = [
+      { id: '#1435', jira: 'QENG-412', squad: 'Query Engine', sprint: 'Sprint 42', pts: 5, priority: 'Medium', provider: 'GitHub', title: 'Partition pruning', branch: 'feat/ch-partition-pruning', author: 'Alex Rivera', initials: 'AR', col: 'draft', role: 'developer', status: 'Draft', badge: 'bg-surface-container text-on-surface-variant border border-outline-variant', diff: '+92 -14 · 3f', time: '1h ago' },
+      { id: '#1434', jira: 'PLAT-889', squad: 'Core API', sprint: 'Sprint 43', pts: 3, priority: 'Low', provider: 'Bitbucket', title: 'OTel SQL span tags', branch: 'chore/otel-sql-spans', author: 'Priya Nair', initials: 'PN', col: 'draft', role: 'developer', status: 'CI Passing', badge: 'bg-success-container text-on-success-container', diff: '+54 -8 · 2f', time: '3h ago' },
+      { id: '#1428', jira: 'QENG-401', squad: 'Query Engine', sprint: 'Sprint 42', pts: 5, priority: 'High', provider: 'GitHub', title: 'Tiered cache invalidation', branch: 'feat/query-cache-tiering', author: 'Maya Lin', initials: 'ML', col: 'review', role: 'reviewer', status: 'SLA 14h', badge: 'bg-warning-container text-on-warning-container', diff: '+184 -42 · 6f', time: '14h waiting' },
+      { id: '#1430', jira: 'PLAT-874', squad: 'Core API', sprint: 'Sprint 42', pts: 3, priority: 'High', provider: 'Bitbucket', title: 'Stream CSV export chunks', branch: 'fix/csv-export-stream', author: 'Devon Brooks', initials: 'DB', col: 'review', role: 'reviewer', status: 'SLA 16h', badge: 'bg-warning-container text-on-warning-container', diff: '+118 -76 · 4f', time: '16h waiting' },
+      { id: '#1432', jira: 'PLAT-882', squad: 'Core API', sprint: 'Sprint 42', pts: 2, priority: 'Medium', provider: 'Bitbucket', title: 'Ingest rate-limit headers', branch: 'feat/ingest-rate-headers', author: 'Alex Rivera', initials: 'AR', col: 'review', role: 'reviewer', status: 'CI Passed', badge: 'bg-success-container text-on-success-container', diff: '+67 -12 · 3f', time: '2h waiting' },
+      { id: '#1425', jira: 'PLAT-860', squad: 'Core API', sprint: 'Sprint 42', pts: 5, priority: 'High', provider: 'Bitbucket', title: 'Worker pool batching', branch: 'perf/worker-pool-batching', author: 'Alex Rivera', initials: 'AR', col: 'changes', role: 'developer', status: 'Changes', badge: 'bg-error-container text-on-error-container', diff: '+210 -64 · 7f', time: '5h ago' },
+      { id: '#1427', jira: 'PLAT-865', squad: 'Core API', sprint: 'Sprint 42', pts: 3, priority: 'High', provider: 'Bitbucket', title: 'Fix audit log cursor', branch: 'fix/audit-log-cursor', author: 'Samira Patel', initials: 'SP', col: 'changes', role: 'developer', status: 'Changes', badge: 'bg-error-container text-on-error-container', diff: '+39 -21 · 2f', time: '9h ago' },
+      { id: '#1429', jira: 'QENG-404', squad: 'Query Engine', sprint: 'Sprint 42', pts: 3, priority: 'Medium', provider: 'Bitbucket', title: 'Upgrade DuckDB worker', branch: 'chore/duckdb-wasm-1-1', author: 'Priya Nair', initials: 'PN', col: 'ci', role: 'reviewer', status: 'CI 3/4', badge: 'bg-warning-container text-on-warning-container', diff: '+45 -38 · 4f', time: '18m running' },
+      { id: '#1431', jira: 'WCON-219', squad: 'Frontend & SDK', sprint: 'Sprint 42', pts: 2, priority: 'Medium', provider: 'GitHub', title: 'Normalize tenant slug', branch: 'fix/tenant-slug-regex', author: 'Alex Rivera', initials: 'AR', col: 'ci', role: 'developer', status: 'QA Canary', badge: 'bg-warning-container text-on-warning-container', diff: '+28 -11 · 2f', time: '42m running' },
+      { id: '#1421', jira: 'QENG-398', squad: 'Query Engine', sprint: 'Sprint 42', pts: 5, priority: 'Medium', provider: 'GitHub', title: 'S3 parquet zstd export', branch: 'feat/parquet-zstd', author: 'Maya Lin', initials: 'ML', col: 'approved', role: 'reviewer', status: 'Approved', badge: 'bg-success-container text-on-success-container', diff: '+134 -19 · 5f', time: 'Ready' },
+      { id: '#1422', jira: 'PLAT-851', squad: 'Core API', sprint: 'Sprint 42', pts: 2, priority: 'Low', provider: 'Bitbucket', title: 'Fix UTC rollup offset', branch: 'fix/rollup-utc-offset', author: 'Alex Rivera', initials: 'AR', col: 'approved', role: 'reviewer', status: 'Approved', badge: 'bg-success-container text-on-success-container', diff: '+41 -18 · 2f', time: 'Ready' },
+      { id: '#1424', jira: 'WCON-214', squad: 'Frontend & SDK', sprint: 'Sprint 43', pts: 3, priority: 'Low', provider: 'GitHub', title: 'Healthcheck histogram', branch: 'feat/health-histogram', author: 'Samira Patel', initials: 'SP', col: 'approved', role: 'developer', status: 'Approved', badge: 'bg-success-container text-on-success-container', diff: '+76 -9 · 3f', time: 'Ready' }
+    ];
+
+    let roleMode = 'all';
+    let searchQ = '';
+    let squadFilter = 'all';
+    let sprintFilter = 'Sprint 42';
+    let jiraView = 'board';
+
+    function toggleSidebar() {
+      document.getElementById('jira-sidebar').classList.toggle('hidden');
+    }
+
+    function setSquad(val) {
+      squadFilter = val;
+      renderBoard();
+    }
+
+    function setSprint(val) {
+      sprintFilter = val;
+      renderBoard();
+    }
+
+    function setJiraView(view) {
+      jiraView = view;
+      document.getElementById('kanban-board').classList.toggle('hidden', view !== 'board');
+      document.getElementById('backlog-view').classList.toggle('hidden', view !== 'backlog');
+      document.getElementById('list-view').classList.toggle('hidden', view !== 'list');
+      document.querySelectorAll('[data-view-tab]').forEach(btn => {
+        const active = btn.getAttribute('data-view-tab') === view;
+        btn.className = active
+          ? 'pb-2 border-b-2 border-primary font-label text-label-sm text-primary whitespace-nowrap'
+          : 'pb-2 border-b-2 border-transparent font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap';
+      });
+      renderBoard();
+    }
+
+    function setRoleMode(mode) {
+      roleMode = mode;
+      document.querySelectorAll('[data-role-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-role-btn') === mode;
+        btn.className = active
+          ? 'px-gutter-sm py-1 rounded-sm font-label text-label-sm bg-primary text-on-primary'
+          : 'px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface';
+      });
+      renderBoard();
+    }
+
+    function handleSearch(val) {
+      searchQ = val.trim().toLowerCase();
+      renderBoard();
+    }
+
+    function getFiltered() {
+      return PRS.filter(pr => {
+        const matchesRole = roleMode === 'all' || pr.role === roleMode;
+        const matchesSquad = squadFilter === 'all' || pr.squad === squadFilter;
+        const matchesSprint = sprintFilter === 'All' || pr.sprint === sprintFilter;
+        const matchesSearch = !searchQ || pr.id.toLowerCase().includes(searchQ) || pr.jira.toLowerCase().includes(searchQ) || pr.title.toLowerCase().includes(searchQ) || pr.author.toLowerCase().includes(searchQ);
+        return matchesRole && matchesSquad && matchesSprint && matchesSearch;
+      });
+    }
+
+    function renderBoard() {
+      const filtered = getFiltered();
+      document.getElementById('board-breadcrumb').textContent = `Spaces / analytics-platform / ${squadFilter === 'all' ? 'All Squads' : squadFilter} · ${sprintFilter === 'All' ? 'All Sprints' : sprintFilter}`;
+      document.getElementById('active-filter-chip').textContent = `${filtered.length} issues · ${filtered.length} PRs`;
+
+      document.getElementById('kanban-board').innerHTML = COLUMNS.map(col => {
+        const items = filtered.filter(p => p.col === col.id);
+        return `
+          <div class="rounded bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between px-1 py-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 ${col.dot}"></span>
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface uppercase tracking-wider truncate">${col.title}</h2>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-mono text-mono-sm shrink-0">${items.length}</span>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              ${items.map(pr => `
+                <a href="../pr-detail-tabbed/PRDetailTabbed.html" class="block p-gutter-md rounded bg-surface-container-lowest border border-outline-variant hover:border-primary transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-mono text-mono-sm text-primary">${pr.jira}</span>
+                    <span class="px-1.5 py-0.5 rounded-sm font-label text-label-sm ${pr.badge}">${pr.status}</span>
+                  </div>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">${pr.title}</h3>
+                  <div class="flex items-center justify-between text-mono-sm font-mono text-on-surface-variant">
+                    <span>${pr.provider} ${pr.id}</span>
+                    <span>${pr.pts} pts · ${pr.priority}</span>
+                  </div>
+                  <div class="pt-1 border-t border-outline-variant/60 flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center">${pr.initials}</span>
+                      <span class="font-body text-body-sm text-on-surface-variant">${pr.author}</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-on-surface-variant">${pr.time}</span>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('backlog-view').innerHTML = ['Sprint 42', 'Sprint 43'].map(sp => {
+        const items = PRS.filter(p => (squadFilter === 'all' || p.squad === squadFilter) && p.sprint === sp);
+        const pts = items.reduce((s, p) => s + p.pts, 0);
+        return `
+          <section class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden">
+            <div class="px-gutter-lg py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 class="font-title text-title-md text-on-surface">${sp}</h2>
+                <span class="px-1.5 py-0.5 rounded-sm ${sp === 'Sprint 42' ? 'bg-success-container text-on-success-container' : 'bg-surface-container text-on-surface-variant'} font-label text-label-sm">${sp === 'Sprint 42' ? 'Active' : 'Planned'}</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant">${items.length} issues · ${pts} story points</span>
+            </div>
+            <div class="divide-y divide-outline-variant text-body-sm">
+              ${items.map(pr => `
+                <a href="../pr-detail-tabbed/PRDetailTabbed.html" class="px-gutter-lg py-2.5 flex items-center justify-between gap-gutter-md hover:bg-surface-container-low">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="font-mono text-mono-sm text-primary shrink-0">${pr.jira}</span>
+                    <span class="font-label text-on-surface truncate">${pr.title}</span>
+                    <span class="px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm shrink-0">${pr.squad}</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-md shrink-0">
+                    <span class="font-mono text-mono-sm text-on-surface-variant">${pr.provider} ${pr.id}</span>
+                    <span class="px-1.5 py-0.5 rounded-sm font-label text-label-sm ${pr.badge}">${pr.status}</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant w-10 text-right">${pr.pts} pts</span>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      document.getElementById('list-view').innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant font-label text-label-sm text-on-surface-variant uppercase">
+              <tr>
+                <th class="px-gutter-md py-3">Jira Key</th>
+                <th class="px-gutter-md py-3">Summary</th>
+                <th class="px-gutter-md py-3">Squad</th>
+                <th class="px-gutter-md py-3">Git PR</th>
+                <th class="px-gutter-md py-3">Priority</th>
+                <th class="px-gutter-md py-3">Status</th>
+                <th class="px-gutter-md py-3">Points</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant text-body-sm">
+              ${filtered.map(pr => `
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-md py-2.5 font-mono text-mono-sm text-primary">${pr.jira}</td>
+                  <td class="px-gutter-md py-2.5"><a href="../pr-detail-tabbed/PRDetailTabbed.html" class="font-label text-on-surface hover:underline">${pr.title}</a></td>
+                  <td class="px-gutter-md py-2.5">${pr.squad}</td>
+                  <td class="px-gutter-md py-2.5 font-mono text-mono-sm">${pr.provider} ${pr.id}</td>
+                  <td class="px-gutter-md py-2.5">${pr.priority}</td>
+                  <td class="px-gutter-md py-2.5"><span class="px-1.5 py-0.5 rounded-sm font-label text-label-sm ${pr.badge}">${pr.status}</span></td>
+                  <td class="px-gutter-md py-2.5 font-mono text-mono-sm">${pr.pts}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    renderBoard();
+
+    function openCreatePrModal() {
+      document.getElementById('create-pr-modal').classList.remove('hidden');
+    }
+    function closeCreatePrModal() {
+      document.getElementById('create-pr-modal').classList.add('hidden');
+    }
+    function submitCreatePr(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-pr-title').value.trim() || 'Add Bitbucket webhook audit';
+      const branch = document.getElementById('new-pr-branch').value.trim() || 'feat/bitbucket-audit';
+      const provider = document.getElementById('new-pr-provider').value;
+      const jiraKey = document.getElementById('new-pr-jira').value.trim() || 'PLAT-1438';
+      PRS.unshift({
+        id: '#1436',
+        title: title,
+        branch: branch + ' · ' + provider + ' · ' + jiraKey,
+        author: 'Alex Rivera',
+        initials: 'AR',
+        col: 'review',
+        role: 'reviewer',
+        status: 'Audit Ready',
+        badge: 'bg-success-container text-on-success-container',
+        diff: '+48 -6 · 2f',
+        time: 'Just now'
+      });
+      renderBoard();
+      closeCreatePrModal();
+      showToast('Created PR #1436 (' + provider + ' · ' + jiraKey + ') and started CI & test audit');
+    }
+    function openOnboardingModal() {
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+    }
+    function closeOnboardingModal() {
+      document.getElementById('onboarding-modal').classList.add('hidden');
+    }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+  </script>
+
+  <!-- Create PR & Pre-Flight Audit Modal -->
+  <div id="create-pr-modal" role="dialog" aria-modal="true" aria-labelledby="create-pr-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <form onsubmit="submitCreatePr(event)" class="w-full max-w-lg rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="create-pr-title" class="font-title text-title-md text-on-surface">Create PR &amp; Run Pre-Flight Audit</h2>
+        <button type="button" onclick="closeCreatePrModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Git Provider</span>
+            <select id="new-pr-provider" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+              <option value="Bitbucket">Bitbucket Cloud / Server</option>
+              <option value="GitHub">GitHub Enterprise</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Jira Issue Key</span>
+            <input id="new-pr-jira" type="text" value="PLAT-1438" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">PR Title</span>
+          <input id="new-pr-title" type="text" value="Add Bitbucket webhook &amp; coverage gate" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Source Branch</span>
+          <input id="new-pr-branch" type="text" value="feat/bitbucket-webhook-gate" class="px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+        </label>
+        <div class="pt-1 flex flex-col gap-gutter-xs">
+          <label class="flex items-center gap-gutter-sm cursor-pointer"><input type="checkbox" checked class="rounded-sm border-outline-variant text-primary"><span>Verify new test cases added for changed files</span></label>
+          <label class="flex items-center gap-gutter-sm cursor-pointer"><input type="checkbox" checked class="rounded-sm border-outline-variant text-primary"><span>Run CI/CD &amp; SONAR quality gate on latest commit</span></label>
+          <label class="flex items-center gap-gutter-sm cursor-pointer"><input type="checkbox" checked class="rounded-sm border-outline-variant text-primary"><span>Check Knowledge Base for linked runbook updates</span></label>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeCreatePrModal()" class="px-gutter-md py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface">Cancel</button>
+        <button type="submit" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Create PR &amp; Run Audit</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Quickstart Onboarding Guide Modal -->
+  <div id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-xl rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="onboarding-title" class="font-title text-title-md text-on-surface">PulsePR Quickstart — 3 Steps for Every Engineer</h2>
+        <button type="button" onclick="closeOnboardingModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">1. Link your Bitbucket / GitHub PR to Jira</span>
+          <span class="text-on-surface-variant">Include a Jira key like PLAT-1438 in your branch or PR title. Status, SLA timers, and sprint context sync automatically.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">2. Verify New Tests &amp; CI/CD Before Requesting Review</span>
+          <span class="text-on-surface-variant">Check the Coverage &amp; CI/CD tab to confirm new code has added tests and Bitbucket/GitHub CI passed on the latest commit.</span>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">3. Draft Knowledge Base Docs &amp; Run Playbooks</span>
+          <span class="text-on-surface-variant">Use the one-click Draft KB Update and Run Playbook actions inside any PR so runbooks stay fresh across all 10,000 engineers.</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeOnboardingModal()" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Start Reviewing</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-50 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+
+</body></html>

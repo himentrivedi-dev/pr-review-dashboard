@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — PR #1428 Code-First Split Workbench</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sticky Contextual Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-lg min-w-0">
+          <a href="../pr-kanban/PRReviewKanbanDashboard.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:border-primary shrink-0 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Back to Board</span>
+          </a>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-mono text-mono-md text-primary tabular-nums">#1428</span>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Needs Review · SLA 14h</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">feat/query-cache-tiering → main</span>
+            </div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Tiered query cache invalidation</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../playbooks/PlaybooksView.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">playlist_play</span>
+            <span>Run Playbook</span>
+          </a>
+          <button type="button" onclick="showToast(&#39;PR #1428 marked Changes Requested&#39;)" class="px-gutter-md py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-lg">Request changes</button>
+          <button type="button" onclick="showToast(&#39;Re-requested review on PR #1428&#39;)" class="px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg">Re-request review</button>
+          <button type="button" onclick="showToast(&#39;PR #1428 approved &amp; ready&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span>Approve PR</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Code-First Split Workbench: Left 7 Cols Code & Thread, Right 5 Cols Compact Telemetry & Gates -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-page-margin py-gutter-xl pb-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 7 Columns: Summary, Diff Viewer, Review Thread -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg min-w-0">
+        <section class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Summary</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant">commit a94f2c1 · +184 -42 · 6 files</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface">
+            Replaces wildcard Redis key scans during workspace query invalidation with tagged cache tiers. Benchmarked 38% lower Redis CPU under burst invalidations.
+          </p>
+        </section>
+
+        <!-- Diff Viewer Front-and-Center -->
+        <section class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <div class="px-gutter-lg py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Diff Viewer</h2>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm">query-cache-tiering.ts</span>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">query-cache-tiering.spec.ts</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant">+128 -34</span>
+          </div>
+          <div class="divide-y divide-outline-variant/40 font-mono text-mono-sm">
+            <div class="flex gap-gutter-md px-gutter-lg py-1.5 bg-surface-container-lowest"><span class="w-6 text-right">82</span><code>export async function invalidateWorkspaceCache(workspaceId: string) {</code></div>
+            <div class="flex gap-gutter-md px-gutter-lg py-1.5 bg-error-container text-on-error-container"><span class="w-6 text-right">83</span><code>- const keys = await redis.keys(`query:${workspaceId}:*`);</code></div>
+            <div class="flex gap-gutter-md px-gutter-lg py-1.5 bg-error-container text-on-error-container"><span class="w-6 text-right">84</span><code>- if (keys.length) await redis.del(keys);</code></div>
+            <div class="flex gap-gutter-md px-gutter-lg py-1.5 bg-success-container text-on-success-container"><span class="w-6 text-right">83</span><code>+ await cacheTier.invalidateTag(`ws:${workspaceId}`, { cascade: true });</code></div>
+            <div class="flex gap-gutter-md px-gutter-lg py-1.5 bg-success-container text-on-success-container"><span class="w-6 text-right">84</span><code>+ metrics.increment(&#34;cache.invalidation.tiered&#34;, { workspaceId });</code></div>
+            <div class="flex gap-gutter-md px-gutter-lg py-1.5 bg-surface-container-lowest"><span class="w-6 text-right">85</span><code>return true;</code></div>
+          </div>
+        </section>
+
+        <!-- Review Thread -->
+        <section class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Review Thread</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface font-mono text-mono-sm">2 comments</span>
+          </div>
+          <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+            <div class="flex justify-between text-label-sm mb-1"><span>Maya Lin · Developer</span><span class="text-on-surface-variant">14h ago</span></div>
+            <p class="text-body-sm">Ready for review — benchmarked 38% lower Redis CPU under burst invalidations.</p>
+          </div>
+          <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+            <div class="flex justify-between text-label-sm mb-1"><span>Alex Rivera · Reviewer</span><span class="text-on-surface-variant">2h ago</span></div>
+            <p class="text-body-sm">Tag cascade looks clean. Verifying the test assertion on redis.keys before approving.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right 5 Columns: Compact Telemetry, Impact, Quality Gates & Metadata -->
+      <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+        <!-- Compact AI SDLC Impact Strip -->
+        <section class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">hub</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AI SDLC Impact</h2>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Low Risk · 3→4</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm text-center">
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <span class="block font-label text-label-sm text-on-surface-variant">Upstream</span>
+              <span class="font-mono text-mono-sm text-secondary">3 Healthy</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-primary-container border border-primary">
+              <span class="block font-label text-label-sm text-on-primary-container">PR #1428</span>
+              <span class="font-mono text-mono-sm text-on-surface">-38% CPU</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <span class="block font-label text-label-sm text-on-surface-variant">Downstream</span>
+              <span class="font-mono text-mono-sm text-secondary">4 Verified</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unified Verification Matrix Table -->
+        <section class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <div class="px-gutter-lg py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Verification Gates</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">All Passing</span>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <tbody class="divide-y divide-outline-variant/70 text-body-sm">
+              <tr><td class="px-gutter-lg py-2 font-label text-on-surface">Component &amp; Unit</td><td class="px-gutter-lg py-2 font-mono text-mono-sm text-on-surface-variant">190 / 190</td><td class="px-gutter-lg py-2 text-right font-mono text-mono-sm text-secondary">95.2%</td></tr>
+              <tr><td class="px-gutter-lg py-2 font-label text-on-surface">E2E &amp; Acceptance</td><td class="px-gutter-lg py-2 font-mono text-mono-sm text-on-surface-variant">42 / 42</td><td class="px-gutter-lg py-2 text-right font-mono text-mono-sm text-secondary">100%</td></tr>
+              <tr><td class="px-gutter-lg py-2 font-label text-on-surface">SONAR Quality Gate</td><td class="px-gutter-lg py-2 font-mono text-mono-sm text-on-surface-variant">0 Bugs · 0 Vuln</td><td class="px-gutter-lg py-2 text-right font-mono text-mono-sm text-secondary">Grade A</td></tr>
+              <tr><td class="px-gutter-lg py-2 font-label text-on-surface">CI / CD Pipeline</td><td class="px-gutter-lg py-2 font-mono text-mono-sm text-on-surface-variant">Staging Canary</td><td class="px-gutter-lg py-2 text-right font-mono text-mono-sm text-secondary">4m 59s</td></tr>
+              <tr><td class="px-gutter-lg py-2 font-label text-on-surface">Evidence Artifacts</td><td class="px-gutter-lg py-2 font-mono text-mono-sm text-on-surface-variant">Flamegraph · P99</td><td class="px-gutter-lg py-2 text-right font-mono text-mono-sm text-secondary">3 Attached</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Workflow Details & Checklist -->
+        <section class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workflow &amp; Sign-off</h2>
+          <div class="grid grid-cols-2 gap-gutter-sm text-body-sm">
+            <div><span class="text-on-surface-variant">Author:</span> <span class="font-label">Maya Lin</span></div>
+            <div><span class="text-on-surface-variant">Reviewer:</span> <span class="font-label">Alex Rivera</span></div>
+            <div><span class="text-on-surface-variant">Wait SLA:</span> <span class="font-mono text-mono-sm text-warning">14h waiting</span></div>
+            <div><span class="text-on-surface-variant">Stage:</span> <span class="font-label">Needs Review</span></div>
+          </div>
+          <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs text-body-sm">
+            <label class="flex items-center gap-gutter-sm"><input type="checkbox" checked class="rounded-sm border-outline-variant text-primary"><span>Unit tests cover cascade invalidation</span></label>
+            <label class="flex items-center gap-gutter-sm"><input type="checkbox" checked class="rounded-sm border-outline-variant text-primary"><span>No breaking Redis key migrations</span></label>
+            <label class="flex items-center gap-gutter-sm"><input type="checkbox" class="rounded-sm border-outline-variant text-primary"><span>Maintainer approval sign-off</span></label>
+          </div>
+        </section>
+
+        <section class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Knowledge Base &amp; Playbooks</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Update Ready</span>
+          </div>
+          <a href="../knowledge-base/KnowledgeBaseView.html" class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant hover:bg-surface-container flex flex-col gap-0.5">
+            <span class="font-label text-label-sm text-on-surface">Redis Tagged Cache Invalidation Runbook</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">kb/redis-cache-tiering · linked to PR #1428</span>
+          </a>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" onclick="showToast(&#39;Drafted Knowledge Base update for Redis Tagged Cache Invalidation Runbook&#39;)" class="flex-1 px-gutter-sm py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm text-center">Draft KB Update</button>
+            <a href="../playbooks/PlaybooksView.html" class="flex-1 px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-sm text-center hover:bg-surface-container">Run CI Playbook</a>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-30 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <script>
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+  </script>
+
+
+</body></html>

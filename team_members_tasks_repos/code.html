@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — Team &amp; Members View</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+        <!-- Brand & Navigation -->
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call_split</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface leading-none">PulsePR</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">analytics-platform / org</span>
+            </div>
+          </div>
+
+          <div class="h-6 w-px bg-outline-variant hidden sm:block" aria-hidden="true"></div>
+
+          <nav aria-label="Primary views" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+            <a href="../pr-kanban/PRReviewKanbanDashboard.html" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+              <span data-design-text-token="label-lg">Kanban Board</span>
+            </a>
+            <a href="../pr-detail/PRDetailView.html" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+              <span data-design-text-token="label-lg">PR #1428 Detail</span>
+            </a>
+            <a href="../ci-coverage/TestCoverageAndCIPipeline.html" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change whitespace-nowrap">
+              <span data-design-text-token="label-lg">Coverage &amp; CI/CD</span>
+            </a>
+            <span aria-current="page" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg bg-primary text-on-primary whitespace-nowrap">
+              <span data-design-text-token="label-lg">Team &amp; Repos</span>
+            </span>
+          </nav>
+        </div>
+
+        <!-- Squad Filter -->
+        <div role="group" aria-label="Squad filter" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+          <button type="button" data-squad-btn="all" onclick="setSquadFilter(&#39;all&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface whitespace-nowrap">All Squads</button>
+          <button type="button" data-squad-btn="Core API" onclick="setSquadFilter(&#39;Core API&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Core API</button>
+          <button type="button" data-squad-btn="Query Engine" onclick="setSquadFilter(&#39;Query Engine&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Query Engine</button>
+          <button type="button" data-squad-btn="Frontend &amp; SDK" onclick="setSquadFilter(&#39;Frontend &amp; SDK&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Frontend &amp; SDK</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-page-margin py-gutter-xl pb-24 flex flex-col gap-gutter-xl">
+
+      <!-- 4-Metric Team & Repo Summary Strip -->
+      <section aria-label="Team capacity and repository metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Engineering Squads</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm">6 Active</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">3 Squads</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">100% online</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Assigned Tasks &amp; PRs</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">5 Needs Review</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">12 Active</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">v2.14 milestone</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Repositories</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">98.4% CI Health</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">4 Repos</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary">Protected main</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Review Load Balance</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Balanced</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">2.0 PRs/dev</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Median 2h 14m</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2-Column Team Members + Repositories Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left / Main Column: Team Members & Respective Tasks -->
+        <section aria-label="Team members and assigned tasks" class="lg:col-span-8 flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Team Members &amp; Assigned Tasks</h1>
+              <span id="member-count-chip" class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-mono text-mono-sm">6 members</span>
+            </div>
+          </div>
+
+          <div id="members-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Populated by script -->
+          </div>
+        </section>
+
+        <!-- Right Sidebar: Repositories & Reviewer Load -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+          <!-- Repositories & Ownership Details -->
+          <section aria-label="Repositories and ownership" class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder_data</span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Repositories</h2>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-mono text-mono-sm">4 active</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm" id="repos-list">
+              <!-- Populated by script -->
+            </div>
+          </section>
+
+          <!-- Reviewer Queue Load Balance -->
+          <section aria-label="Reviewer load balance" class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">balance</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Reviewer Queue Load</h2>
+            </div>
+            <div id="load-bars" class="flex flex-col gap-gutter-md">
+              <!-- Populated by script -->
+            </div>
+          </section>
+
+        </aside>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-30 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" data-design-text-token="label-lg" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <script>
+    const MEMBERS = [
+      {
+        id: 'alex',
+        name: 'Alex Rivera',
+        initials: 'AR',
+        role: 'Maintainer · Reviewer',
+        squad: 'Core API',
+        availability: 'In Review',
+        availVariant: 'primary',
+        repos: ['core-api', 'query-engine'],
+        reviewLoad: 4,
+        tasks: [
+          { id: 'PR #1428', title: 'Review: Tiered cache invalidation', role: 'Reviewer', status: 'Needs Review', variant: 'warning' },
+          { id: 'PR #1425', title: 'Worker pool batching', role: 'Author', status: 'Changes', variant: 'error' },
+          { id: 'TASK-412', title: 'Partition pruning RFC', role: 'Author', status: 'Draft', variant: 'neutral' }
+        ]
+      },
+      {
+        id: 'maya',
+        name: 'Maya Lin',
+        initials: 'ML',
+        role: 'Staff Backend Engineer',
+        squad: 'Query Engine',
+        availability: 'Available',
+        availVariant: 'success',
+        repos: ['query-engine', 'core-api'],
+        reviewLoad: 3,
+        tasks: [
+          { id: 'PR #1428', title: 'Tiered cache invalidation', role: 'Author', status: 'Needs Review', variant: 'warning' },
+          { id: 'PR #1421', title: 'S3 parquet zstd export', role: 'Author', status: 'Approved', variant: 'success' },
+          { id: 'PR #1432', title: 'Review: Ingest rate-limit headers', role: 'Reviewer', status: 'Needs Review', variant: 'warning' }
+        ]
+      },
+      {
+        id: 'devon',
+        name: 'Devon Brooks',
+        initials: 'DB',
+        role: 'Senior Infra Engineer',
+        squad: 'Core API',
+        availability: 'Available',
+        availVariant: 'success',
+        repos: ['core-api', 'sdk-ts'],
+        reviewLoad: 2,
+        tasks: [
+          { id: 'PR #1430', title: 'Stream CSV export chunks', role: 'Author', status: 'Needs Review', variant: 'warning' },
+          { id: 'PR #1422', title: 'Review: Fix UTC rollup offset', role: 'Reviewer', status: 'Approved', variant: 'success' }
+        ]
+      },
+      {
+        id: 'priya',
+        name: 'Priya Nair',
+        initials: 'PN',
+        role: 'Data Platform Engineer',
+        squad: 'Query Engine',
+        availability: 'Deep Work',
+        availVariant: 'neutral',
+        repos: ['query-engine', 'web-console'],
+        reviewLoad: 1,
+        tasks: [
+          { id: 'PR #1429', title: 'Upgrade DuckDB worker', role: 'Author', status: 'CI 3/4', variant: 'warning' },
+          { id: 'PR #1434', title: 'OTel SQL span tags', role: 'Author', status: 'Draft', variant: 'neutral' }
+        ]
+      },
+      {
+        id: 'samira',
+        name: 'Samira Patel',
+        initials: 'SP',
+        role: 'Security & API Lead',
+        squad: 'Core API',
+        availability: 'Available',
+        availVariant: 'success',
+        repos: ['core-api'],
+        reviewLoad: 2,
+        tasks: [
+          { id: 'PR #1427', title: 'Fix audit log cursor', role: 'Author', status: 'Changes', variant: 'error' },
+          { id: 'PR #1424', title: 'Healthcheck histogram', role: 'Author', status: 'Approved', variant: 'success' }
+        ]
+      },
+      {
+        id: 'liam',
+        name: 'Liam Chen',
+        initials: 'LC',
+        role: 'Frontend & SDK Lead',
+        squad: 'Frontend & SDK',
+        availability: 'Available',
+        availVariant: 'success',
+        repos: ['web-console', 'sdk-ts'],
+        reviewLoad: 2,
+        tasks: [
+          { id: 'TASK-418', title: 'PR Diff Split-View keyboard nav', role: 'Author', status: 'In Progress', variant: 'primary' },
+          { id: 'PR #1419', title: 'SDK retry backoff hooks', role: 'Reviewer', status: 'Approved', variant: 'success' }
+        ]
+      }
+    ];
+
+    const REPOS = [
+      {
+        name: 'analytics-platform / core-api',
+        stack: 'TypeScript · Node 22',
+        owner: 'Alex Rivera',
+        openPrs: 6,
+        deploy: 'v2.14.2 · 18m ago',
+        protection: '2 approvals + CI + Sonar'
+      },
+      {
+        name: 'analytics-platform / query-engine',
+        stack: 'Rust · ClickHouse',
+        owner: 'Maya Lin',
+        openPrs: 4,
+        deploy: 'v2.14.1 · 2h ago',
+        protection: '2 approvals + Benchmark'
+      },
+      {
+        name: 'analytics-platform / web-console',
+        stack: 'React · Tailwind',
+        owner: 'Liam Chen',
+        openPrs: 2,
+        deploy: 'v2.14.0 · 4h ago',
+        protection: '1 approval + Playwright'
+      },
+      {
+        name: 'analytics-platform / sdk-ts',
+        stack: 'TypeScript · ESM',
+        owner: 'Devon Brooks',
+        openPrs: 1,
+        deploy: 'v1.9.4 · 1d ago',
+        protection: '1 approval + Unit suite'
+      }
+    ];
+
+    let squadFilter = 'all';
+
+    function getBadgeClasses(variant) {
+      if (variant === 'success') return 'bg-success-container text-on-success-container';
+      if (variant === 'warning') return 'bg-warning-container text-on-warning-container';
+      if (variant === 'error') return 'bg-error-container text-on-error-container';
+      if (variant === 'primary') return 'bg-primary text-on-primary';
+      return 'bg-surface-container text-on-surface-variant border border-outline-variant';
+    }
+
+    function setSquadFilter(squad) {
+      squadFilter = squad;
+      document.querySelectorAll('[data-squad-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-squad-btn') === squad;
+        btn.className = active
+          ? 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface whitespace-nowrap'
+          : 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap';
+      });
+      renderMembers();
+    }
+
+    function renderMembers() {
+      const visible = squadFilter === 'all' ? MEMBERS : MEMBERS.filter(m => m.squad === squadFilter);
+      document.getElementById('member-count-chip').textContent = `${visible.length} members`;
+
+      document.getElementById('members-grid').innerHTML = visible.map(m => `
+        <article class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Member Header -->
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg flex items-center justify-center shrink-0">${m.initials}</span>
+                <div class="flex flex-col min-w-0">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">${m.name}</h2>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">${m.role}</span>
+                </div>
+              </div>
+              <span class="shrink-0 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ${getBadgeClasses(m.availVariant)}">${m.availability}</span>
+            </header>
+
+            <!-- Squad & Repos -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface">${m.squad}</span>
+              ${m.repos.map(r => `<span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-mono text-mono-sm">${r}</span>`).join('')}
+            </div>
+
+            <!-- Assigned Tasks & PRs -->
+            <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Assigned Tasks &amp; PRs</span>
+              ${m.tasks.map(t => `
+                <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary shrink-0">${t.id}</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface truncate">${t.title}</span>
+                    </div>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Role: ${t.role}</span>
+                  </div>
+                  <span class="shrink-0 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ${getBadgeClasses(t.variant)}">${t.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Review queue: ${m.reviewLoad} PRs</span>
+            <button
+              type="button"
+              onclick="showToast('Assigned next review to ${m.name}')"
+              class="px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm hover:border-primary transition-colors duration-state-change ease-state-change whitespace-nowrap"
+            >
+              Assign Review
+            </button>
+          </footer>
+        </article>
+      `).join('');
+    }
+
+    function renderRepos() {
+      document.getElementById('repos-list').innerHTML = REPOS.map(r => `
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary truncate">${r.name}</span>
+            <span class="shrink-0 px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums">${r.openPrs} PRs</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${r.stack}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">${r.deploy}</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-1 border-t border-outline-variant/60">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Lead: ${r.owner}</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${r.protection}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLoadBars() {
+      document.getElementById('load-bars').innerHTML = MEMBERS.map(m => {
+        const pct = Math.min(100, m.reviewLoad * 20);
+        return `
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">${m.name}</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${m.reviewLoad} active</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+              <div class="h-full rounded-full bg-primary" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    renderMembers();
+    renderRepos();
+    renderLoadBars();
+  </script>
+
+
+</body></html>

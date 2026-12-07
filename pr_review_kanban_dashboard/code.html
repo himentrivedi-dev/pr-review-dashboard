@@ -1,0 +1,1056 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — PR Review Kanban Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+        <!-- Brand & Repo Context -->
+        <div class="flex items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call_split</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface leading-none">PulsePR</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">analytics-platform / core-api</span>
+            </div>
+          </div>
+
+          <div class="h-6 w-px bg-outline-variant hidden sm:block" aria-hidden="true"></div>
+
+          <!-- Role Perspective Switcher -->
+          <div role="group" aria-label="Workflow perspective" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+            <button type="button" data-role-btn="all" onclick="setRoleMode(&#39;all&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change bg-primary text-on-primary">
+              <span data-design-text-token="label-lg">Team Board</span>
+            </button>
+            <button type="button" data-role-btn="reviewer" onclick="setRoleMode(&#39;reviewer&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change text-on-surface-variant hover:text-on-surface">
+              <span data-design-text-token="label-lg">Reviewer Queue</span>
+            </button>
+            <button type="button" data-role-btn="developer" onclick="setRoleMode(&#39;developer&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change text-on-surface-variant hover:text-on-surface">
+              <span data-design-text-token="label-lg">Developer PRs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & User -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="relative hidden md:block">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="pr-search" type="search" placeholder="Filter #PR, branch, author..." oninput="handleSearch(this.value)" class="w-64 pl-8 pr-gutter-md py-gutter-xs rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+          </div>
+
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-surface-container-low border border-outline-variant">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center">AR</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-tight">Alex Rivera</span>
+              <span id="role-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-tight">All workflows</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-page-margin py-gutter-xl pb-24 flex flex-col gap-gutter-xl">
+
+      <!-- SLA Summary Strip -->
+      <section aria-label="Pull request metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Needs Review</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">2 SLA &gt; 12h</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p id="metric-needs-review" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">3 PRs</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Avg wait 4h 10m</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Changes Requested</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Action needed</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p id="metric-changes" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">2 PRs</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1 updated commit</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">CI / QA Pipeline</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm">94% pass rate</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p id="metric-ci" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">2 PRs</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1 staging canary</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Approved &amp; Ready</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Merge ready</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p id="metric-approved" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">3 PRs</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary">Median SLA 2h 14m</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Kanban Board Header Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Release v2.14 Review Board</h1>
+          <span id="active-filter-chip" class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm">Showing all 12 pull requests</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Click any card to inspect diff &amp; review thread</span>
+        </div>
+      </div>
+
+      <!-- 5-Column Kanban Board -->
+      <section aria-label="PR Kanban columns" id="kanban-board" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-start">
+        <!-- Columns rendered by script -->
+      </section>
+
+    </main>
+  </div>
+
+  <!-- PR Details Modal with Diff Viewer -->
+  <!-- COMPONENT: modal-pr-details -->
+  <dialog id="pr-modal" data-component-id="modal-pr-details" data-component-type="modal" data-component-variant="details" aria-labelledby="modal-pr-title" class="m-auto w-[92vw] max-w-5xl rounded bg-surface-container-lowest text-on-surface border border-outline-variant p-0 backdrop:bg-on-surface/40">
+    <div class="flex flex-col">
+      <!-- Modal Header -->
+      <header class="px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-low flex items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs min-w-0">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span id="modal-pr-id" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">#1428</span>
+            <span id="modal-pr-status-badge" class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">CI Passed</span>
+            <span id="modal-pr-sha" data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-mono text-mono-sm">commit a94f2c1</span>
+          </div>
+          <h2 id="modal-pr-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">Tiered query cache invalidation</h2>
+          <span id="modal-pr-branch" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">feat/query-cache-tiering → main</span>
+        </div>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="closeDrawer()" aria-label="Close PR details modal" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Modal Metadata & Tabs Bar -->
+      <div class="px-gutter-xl py-gutter-md border-b border-outline-variant bg-surface-container-lowest flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Author:</span>
+            <span id="modal-pr-author" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Maya Lin</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Reviewer:</span>
+            <span id="modal-pr-reviewer" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Alex Rivera</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Changes:</span>
+            <span id="modal-pr-stats" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">+184 -42 · 6 files</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div role="tablist" aria-label="PR details sections" class="inline-flex items-center gap-gutter-xs">
+            <button type="button" role="tab" data-modal-tab="diff" onclick="setDrawerTab(&#39;diff&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-primary text-on-primary">Diff Viewer</button>
+            <button type="button" role="tab" data-modal-tab="comments" onclick="setDrawerTab(&#39;comments&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-surface-container text-on-surface-variant hover:text-on-surface">Review Thread</button>
+            <button type="button" role="tab" data-modal-tab="checks" onclick="setDrawerTab(&#39;checks&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-surface-container text-on-surface-variant hover:text-on-surface">CI Checks</button>
+          </div>
+          <div id="diff-mode-toggle" role="group" aria-label="Diff layout" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+            <button type="button" data-diff-mode="unified" onclick="setDiffMode(&#39;unified&#39;)" class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface">Unified</button>
+            <button type="button" data-diff-mode="split" onclick="setDiffMode(&#39;split&#39;)" class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">Split</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-body" class="p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Populated by script -->
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <footer id="modal-footer" class="px-gutter-xl py-gutter-lg border-t border-outline-variant bg-surface-container-low flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Populated by script -->
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-30 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" data-design-text-token="label-lg" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <script>
+    const COLUMNS = [
+      { id: 'draft', title: 'Draft', dotClass: 'bg-outline' },
+      { id: 'needs-review', title: 'Needs Review', dotClass: 'bg-primary' },
+      { id: 'changes-requested', title: 'Changes Requested', dotClass: 'bg-error' },
+      { id: 'ci-qa', title: 'CI / QA Check', dotClass: 'bg-warning' },
+      { id: 'approved', title: 'Approved & Ready', dotClass: 'bg-secondary' }
+    ];
+
+    let prs = [
+      {
+        id: 1435,
+        title: 'Partition pruning',
+        branch: 'feat/ch-partition-pruning',
+        status: 'draft',
+        author: 'Alex Rivera',
+        authorInitials: 'AR',
+        reviewer: 'Devon Brooks',
+        ciStatus: 'Draft',
+        ciVariant: 'neutral',
+        diffStats: '+92 -14',
+        filesCount: 3,
+        waitTime: '1h ago',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'ctx', line: 41, text: 'export function buildPartitionPredicate(range: DateRange) {' },
+          { type: 'add', line: 42, text: '  if (!range.start || !range.end) return "1 = 1";' },
+          { type: 'add', line: 43, text: '  return `event_date BETWEEN \'${range.start}\' AND \'${range.end}\'`;' },
+          { type: 'ctx', line: 44, text: '}' }
+        ],
+        comments: [
+          { author: 'Alex Rivera', role: 'Developer', time: '1h ago', text: 'WIP: adding unit tests for timezone boundary edge cases before marking ready.' }
+        ]
+      },
+      {
+        id: 1434,
+        title: 'OTel SQL span tags',
+        branch: 'chore/otel-sql-spans',
+        status: 'draft',
+        author: 'Priya Nair',
+        authorInitials: 'PN',
+        reviewer: 'Alex Rivera',
+        ciStatus: 'CI Passing',
+        ciVariant: 'success',
+        diffStats: '+54 -8',
+        filesCount: 2,
+        waitTime: '3h ago',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'ctx', line: 18, text: 'span.setAttribute("db.system", "clickhouse");' },
+          { type: 'add', line: 19, text: 'span.setAttribute("db.statement.hash", hashSql(query));' }
+        ],
+        comments: []
+      },
+      {
+        id: 1428,
+        title: 'Tiered cache invalidation',
+        branch: 'feat/query-cache-tiering',
+        status: 'needs-review',
+        author: 'Maya Lin',
+        authorInitials: 'ML',
+        reviewer: 'Alex Rivera',
+        ciStatus: 'CI Passed',
+        ciVariant: 'success',
+        diffStats: '+184 -42',
+        filesCount: 6,
+        waitTime: '14h waiting',
+        slaAlert: true,
+        diffHunk: [
+          { type: 'del', line: 84, text: 'await redis.del(`query:${workspaceId}:*`);' },
+          { type: 'add', line: 84, text: 'await cacheTier.invalidateTag(`ws:${workspaceId}`, { cascade: true });' },
+          { type: 'add', line: 85, text: 'metrics.increment("cache.invalidation.tiered", { workspaceId });' },
+          { type: 'ctx', line: 86, text: 'return true;' }
+        ],
+        comments: [
+          { author: 'Maya Lin', role: 'Developer', time: '14h ago', text: 'Ready for review — benchmarked 38% lower Redis CPU under burst invalidations.' }
+        ]
+      },
+      {
+        id: 1430,
+        title: 'Stream CSV export chunks',
+        branch: 'fix/csv-export-stream',
+        status: 'needs-review',
+        author: 'Devon Brooks',
+        authorInitials: 'DB',
+        reviewer: 'Alex Rivera',
+        ciStatus: 'CI Passed',
+        ciVariant: 'success',
+        diffStats: '+118 -76',
+        filesCount: 4,
+        waitTime: '16h waiting',
+        slaAlert: true,
+        diffHunk: [
+          { type: 'del', line: 29, text: 'const rows = await db.queryAll(sql);' },
+          { type: 'add', line: 29, text: 'const cursor = db.queryStream(sql, { batchSize: 500 });' },
+          { type: 'add', line: 30, text: 'for await (const chunk of cursor) { res.write(formatCsv(chunk)); }' }
+        ],
+        comments: [
+          { author: 'Devon Brooks', role: 'Developer', time: '16h ago', text: 'Prevents OOM on >250k row exports. Tested with 1M rows locally.' }
+        ]
+      },
+      {
+        id: 1432,
+        title: 'Ingest rate-limit headers',
+        branch: 'feat/ingest-rate-headers',
+        status: 'needs-review',
+        author: 'Alex Rivera',
+        authorInitials: 'AR',
+        reviewer: 'Maya Lin',
+        ciStatus: 'CI Passed',
+        ciVariant: 'success',
+        diffStats: '+67 -12',
+        filesCount: 3,
+        waitTime: '2h waiting',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'add', line: 12, text: 'res.setHeader("X-RateLimit-Remaining", quota.remaining);' },
+          { type: 'add', line: 13, text: 'res.setHeader("Retry-After", quota.resetSeconds);' }
+        ],
+        comments: []
+      },
+      {
+        id: 1425,
+        title: 'Worker pool batching',
+        branch: 'perf/worker-pool-batching',
+        status: 'changes-requested',
+        author: 'Alex Rivera',
+        authorInitials: 'AR',
+        reviewer: 'Maya Lin',
+        ciStatus: 'Changes',
+        ciVariant: 'error',
+        diffStats: '+210 -64',
+        filesCount: 7,
+        waitTime: '5h ago',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'ctx', line: 54, text: 'const batch = queue.splice(0, MAX_BATCH_SIZE);' },
+          { type: 'add', line: 55, text: 'await Promise.allSettled(batch.map(dispatchWithTimeout));' }
+        ],
+        comments: [
+          { author: 'Maya Lin', role: 'Reviewer', time: '6h ago', text: 'Please add exponential jitter when a downstream webhook returns 429.' },
+          { author: 'Alex Rivera', role: 'Developer', time: '1h ago', text: 'Pushed commit a94f2c1 with full-jitter backoff and unit tests.' }
+        ]
+      },
+      {
+        id: 1427,
+        title: 'Fix audit log cursor',
+        branch: 'fix/audit-log-cursor',
+        status: 'changes-requested',
+        author: 'Samira Patel',
+        authorInitials: 'SP',
+        reviewer: 'Alex Rivera',
+        ciStatus: 'Changes',
+        ciVariant: 'error',
+        diffStats: '+39 -21',
+        filesCount: 2,
+        waitTime: '9h ago',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'del', line: 102, text: 'WHERE created_at < $1' },
+          { type: 'add', line: 102, text: 'WHERE (created_at, id) < ($1, $2)' }
+        ],
+        comments: [
+          { author: 'Alex Rivera', role: 'Reviewer', time: '9h ago', text: 'Needs composite index migration for (created_at, id) before merge.' }
+        ]
+      },
+      {
+        id: 1429,
+        title: 'Upgrade DuckDB worker',
+        branch: 'chore/duckdb-wasm-1-1',
+        status: 'ci-qa',
+        author: 'Priya Nair',
+        authorInitials: 'PN',
+        reviewer: 'Devon Brooks',
+        ciStatus: 'CI 3/4',
+        ciVariant: 'warning',
+        diffStats: '+45 -38',
+        filesCount: 4,
+        waitTime: '18m running',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'del', line: 4, text: '"@duckdb/duckdb-wasm": "^1.28.0"' },
+          { type: 'add', line: 4, text: '"@duckdb/duckdb-wasm": "^1.29.1"' }
+        ],
+        comments: [
+          { author: 'Priya Nair', role: 'Developer', time: '20m ago', text: 'Staging canary suite running browser memory benchmarks.' }
+        ]
+      },
+      {
+        id: 1431,
+        title: 'Normalize tenant slug',
+        branch: 'fix/tenant-slug-regex',
+        status: 'ci-qa',
+        author: 'Alex Rivera',
+        authorInitials: 'AR',
+        reviewer: 'Samira Patel',
+        ciStatus: 'QA Canary',
+        ciVariant: 'warning',
+        diffStats: '+28 -11',
+        filesCount: 2,
+        waitTime: '42m running',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'add', line: 9, text: 'export const TENANT_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])?$/;' }
+        ],
+        comments: []
+      },
+      {
+        id: 1421,
+        title: 'S3 parquet zstd export',
+        branch: 'feat/parquet-zstd',
+        status: 'approved',
+        author: 'Maya Lin',
+        authorInitials: 'ML',
+        reviewer: 'Alex Rivera',
+        ciStatus: 'Approved',
+        ciVariant: 'success',
+        diffStats: '+134 -19',
+        filesCount: 5,
+        waitTime: 'Ready',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'add', line: 33, text: 'compression: opts.compression ?? "ZSTD",' }
+        ],
+        comments: [
+          { author: 'Alex Rivera', role: 'Reviewer', time: '2h ago', text: 'LGTM! Clean fallback to ZSTD.' }
+        ]
+      },
+      {
+        id: 1422,
+        title: 'Fix UTC rollup offset',
+        branch: 'fix/rollup-utc-offset',
+        status: 'approved',
+        author: 'Alex Rivera',
+        authorInitials: 'AR',
+        reviewer: 'Devon Brooks',
+        ciStatus: 'Approved',
+        ciVariant: 'success',
+        diffStats: '+41 -18',
+        filesCount: 2,
+        waitTime: 'Ready',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'add', line: 71, text: 'const bucket = DateTime.fromISO(ts, { zone: "utc" }).startOf("day");' }
+        ],
+        comments: [
+          { author: 'Devon Brooks', role: 'Reviewer', time: '1h ago', text: 'Approved — verified against UTC-8 DST boundary.' }
+        ]
+      },
+      {
+        id: 1424,
+        title: 'Healthcheck histogram',
+        branch: 'feat/health-histogram',
+        status: 'approved',
+        author: 'Samira Patel',
+        authorInitials: 'SP',
+        reviewer: 'Maya Lin',
+        ciStatus: 'Approved',
+        ciVariant: 'success',
+        diffStats: '+76 -9',
+        filesCount: 3,
+        waitTime: 'Ready',
+        slaAlert: false,
+        diffHunk: [
+          { type: 'add', line: 15, text: 'healthLatencyMs.observe(performance.now() - start);' }
+        ],
+        comments: []
+      }
+    ];
+
+    let roleMode = 'all'; // 'all' | 'reviewer' | 'developer'
+    let searchQuery = '';
+    let activePrId = null;
+    let drawerTab = 'diff';
+
+    function getBadgeClasses(variant) {
+      if (variant === 'success') return 'bg-success-container text-on-success-container';
+      if (variant === 'warning') return 'bg-warning-container text-on-warning-container';
+      if (variant === 'error') return 'bg-error-container text-on-error-container';
+      return 'bg-surface-container text-on-surface-variant border border-outline-variant';
+    }
+
+    function filterPrs(list) {
+      return list.filter(pr => {
+        if (roleMode === 'reviewer' && pr.reviewer !== 'Alex Rivera') return false;
+        if (roleMode === 'developer' && pr.author !== 'Alex Rivera') return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const match = String(pr.id).includes(q) ||
+            pr.title.toLowerCase().includes(q) ||
+            pr.branch.toLowerCase().includes(q) ||
+            pr.author.toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+    }
+
+    function setRoleMode(mode) {
+      roleMode = mode;
+      document.querySelectorAll('[data-role-btn]').forEach(btn => {
+        const isSelected = btn.getAttribute('data-role-btn') === mode;
+        btn.className = isSelected
+          ? 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change bg-primary text-on-primary'
+          : 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change text-on-surface-variant hover:text-on-surface';
+      });
+      const subtitle = document.getElementById('role-subtitle');
+      if (mode === 'reviewer') subtitle.textContent = 'Reviewer Queue';
+      else if (mode === 'developer') subtitle.textContent = 'Developer PRs';
+      else subtitle.textContent = 'All workflows';
+      renderBoard();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim();
+      renderBoard();
+    }
+
+    function quickAction(event, prId, nextStatus, label) {
+      event.stopPropagation();
+      const pr = prs.find(p => p.id === prId);
+      if (!pr) return;
+      pr.status = nextStatus;
+      if (nextStatus === 'approved') {
+        pr.ciStatus = 'Approved · CI Passed';
+        pr.ciVariant = 'success';
+        pr.waitTime = 'Ready';
+        pr.slaAlert = false;
+      } else if (nextStatus === 'needs-review') {
+        pr.ciStatus = 'CI Passed';
+        pr.ciVariant = 'success';
+        pr.waitTime = 'Just now';
+      } else if (nextStatus === 'changes-requested') {
+        pr.ciStatus = 'Changes Requested';
+        pr.ciVariant = 'error';
+      }
+      renderBoard();
+      showToast(`PR #${prId} ${label}`);
+      if (activePrId === prId) {
+        renderDrawerContent(pr);
+      }
+    }
+
+    function mergePr(event, prId) {
+      event.stopPropagation();
+      prs = prs.filter(p => p.id !== prId);
+      if (activePrId === prId) closeDrawer();
+      renderBoard();
+      showToast(`PR #${prId} merged to main`);
+    }
+
+    function getCardActionButton(pr) {
+      if (roleMode === 'reviewer' || (roleMode === 'all' && pr.status === 'needs-review')) {
+        if (pr.status === 'needs-review') {
+          return `<button type="button" onclick="quickAction(event, ${pr.id}, 'approved', 'approved & ready')" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-sm">Approve</span></button>`;
+        }
+        return `<button type="button" onclick="openDrawer(${pr.id})" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm hover:border-primary transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-sm">Inspect</span></button>`;
+      }
+      if (pr.status === 'changes-requested') {
+        return `<button type="button" onclick="quickAction(event, ${pr.id}, 'needs-review', 're-requested review')" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-sm">Re-ask</span></button>`;
+      }
+      if (pr.status === 'draft') {
+        return `<button type="button" onclick="quickAction(event, ${pr.id}, 'needs-review', 'marked ready for review')" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm hover:border-primary transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-sm">Ready</span></button>`;
+      }
+      if (pr.status === 'approved') {
+        return `<button type="button" onclick="mergePr(event, ${pr.id})" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded bg-secondary text-on-secondary font-label text-label-sm hover:bg-secondary/90 transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-sm">Merge</span></button>`;
+      }
+      return `<button type="button" onclick="openDrawer(${pr.id})" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm hover:border-primary transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-sm">Inspect</span></button>`;
+    }
+
+    function renderBoard() {
+      const visiblePrs = filterPrs(prs);
+      const board = document.getElementById('kanban-board');
+
+      // Update metrics
+      document.getElementById('metric-needs-review').textContent = `${prs.filter(p => p.status === 'needs-review').length} PRs`;
+      document.getElementById('metric-changes').textContent = `${prs.filter(p => p.status === 'changes-requested').length} PRs`;
+      document.getElementById('metric-ci').textContent = `${prs.filter(p => p.status === 'ci-qa').length} PRs`;
+      document.getElementById('metric-approved').textContent = `${prs.filter(p => p.status === 'approved').length} PRs`;
+
+      const filterChip = document.getElementById('active-filter-chip');
+      if (roleMode === 'reviewer') {
+        filterChip.textContent = `Reviewer Queue · ${visiblePrs.length} assigned to Alex Rivera`;
+      } else if (roleMode === 'developer') {
+        filterChip.textContent = `Developer PRs · ${visiblePrs.length} authored by Alex Rivera`;
+      } else {
+        filterChip.textContent = `Showing ${visiblePrs.length} of ${prs.length} pull requests`;
+      }
+
+      board.innerHTML = COLUMNS.map(col => {
+        const colPrs = visiblePrs.filter(p => p.status === col.id);
+        const cardsHtml = colPrs.length > 0
+          ? colPrs.map(pr => `
+              <!-- COMPONENT: card-action -->
+              <article
+                data-component-id="card-action"
+                data-component-type="card"
+                data-component-variant="action"
+                onclick="openDrawer(${pr.id})"
+                tabindex="0"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDrawer(${pr.id});}"
+                class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant hover:border-primary transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-md cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <header class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#${pr.id}</span>
+                    <span data-design-text-token="label-sm" class="shrink-0 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ${pr.slaAlert ? 'bg-warning-container text-on-warning-container' : getBadgeClasses(pr.ciVariant)}">${pr.slaAlert ? 'SLA ' + pr.waitTime.replace(' waiting', '') : pr.ciStatus}</span>
+                  </div>
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface text-balance">${pr.title}</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">${pr.branch}</p>
+                </header>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${pr.diffStats} · ${pr.filesCount}f</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">${pr.waitTime}</span>
+                </div>
+                <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs min-w-0">
+                    <span class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface font-label text-label-sm flex items-center justify-center shrink-0">${pr.authorInitials}</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">${pr.author}</span>
+                  </div>
+                  ${getCardActionButton(pr)}
+                </footer>
+              </article>
+            `).join('')
+          : `<div class="p-gutter-lg rounded border border-dashed border-outline-variant text-center"><p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">No matching PRs</p></div>`;
+
+        return `
+          <div class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-md min-h-[420px]">
+            <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-2 h-2 rounded-full ${col.dotClass}" aria-hidden="true"></span>
+                <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">${col.title}</h2>
+              </div>
+              <!-- COMPONENT: badge-numeric -->
+              <span
+                data-component-id="badge-numeric"
+                data-component-type="badge"
+                data-component-variant="numeric"
+                role="status"
+                class="inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums"
+              >
+                <span data-design-text-token="mono-sm">${colPrs.length}</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-md">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let diffMode = 'unified';
+    let selectedFileIdx = 0;
+
+    function getPrFiles(pr) {
+      const slug = pr.branch.split('/')[1] || 'module';
+      return [
+        { name: `src/core/${slug}.ts`, stats: pr.diffStats, hunks: pr.diffHunk },
+        {
+          name: `tests/${slug}.spec.ts`,
+          stats: '+24 -4',
+          hunks: [
+            { type: 'ctx', line: 12, text: `describe('${slug}', () => {` },
+            { type: 'add', line: 13, text: `  it('handles burst load without regression', async () => {` },
+            { type: 'add', line: 14, text: `    expect(await runCheck()).toBe(true);` },
+            { type: 'ctx', line: 15, text: '  });' }
+          ]
+        }
+      ];
+    }
+
+    function openDrawer(prId) {
+      const pr = prs.find(p => p.id === prId);
+      if (!pr) return;
+      activePrId = prId;
+      drawerTab = 'diff';
+      selectedFileIdx = 0;
+      renderDrawerContent(pr);
+      const dialog = document.getElementById('pr-modal');
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', 'true');
+      }
+    }
+
+    function closeDrawer() {
+      activePrId = null;
+      const dialog = document.getElementById('pr-modal');
+      if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
+
+    function setDrawerTab(tab) {
+      drawerTab = tab;
+      const pr = prs.find(p => p.id === activePrId);
+      if (pr) renderDrawerContent(pr);
+    }
+
+    function setDiffMode(mode) {
+      diffMode = mode;
+      const pr = prs.find(p => p.id === activePrId);
+      if (pr) renderDrawerContent(pr);
+    }
+
+    function selectDiffFile(idx) {
+      selectedFileIdx = idx;
+      const pr = prs.find(p => p.id === activePrId);
+      if (pr) renderDrawerContent(pr);
+    }
+
+    function postModalComment(prId) {
+      const input = document.getElementById('modal-comment-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      const pr = prs.find(p => p.id === prId);
+      if (!pr) return;
+      pr.comments.push({
+        author: 'Alex Rivera',
+        role: roleMode === 'developer' ? 'Developer' : 'Reviewer',
+        time: 'Just now',
+        text
+      });
+      renderDrawerContent(pr);
+      showToast(`Comment posted on PR #${prId}`);
+    }
+
+    function renderDrawerContent(pr) {
+      document.getElementById('modal-pr-id').textContent = `#${pr.id}`;
+      document.getElementById('modal-pr-title').textContent = pr.title;
+      document.getElementById('modal-pr-branch').textContent = `${pr.branch} → main`;
+      document.getElementById('modal-pr-author').textContent = pr.author;
+      document.getElementById('modal-pr-reviewer').textContent = pr.reviewer;
+      document.getElementById('modal-pr-stats').textContent = `${pr.diffStats} · ${pr.filesCount} files`;
+
+      const badge = document.getElementById('modal-pr-status-badge');
+      badge.className = `px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ${getBadgeClasses(pr.ciVariant)}`;
+      badge.textContent = pr.ciStatus;
+
+      document.querySelectorAll('[data-modal-tab]').forEach(btn => {
+        const active = btn.getAttribute('data-modal-tab') === drawerTab;
+        btn.className = active
+          ? 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-primary text-on-primary'
+          : 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-sm bg-surface-container text-on-surface-variant hover:text-on-surface';
+      });
+
+      const diffToggle = document.getElementById('diff-mode-toggle');
+      if (diffToggle) {
+        diffToggle.classList.toggle('hidden', drawerTab !== 'diff');
+      }
+      document.querySelectorAll('[data-diff-mode]').forEach(btn => {
+        const active = btn.getAttribute('data-diff-mode') === diffMode;
+        btn.className = active
+          ? 'px-gutter-sm py-0.5 rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface'
+          : 'px-gutter-sm py-0.5 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface';
+      });
+
+      const body = document.getElementById('modal-body');
+      if (drawerTab === 'diff') {
+        const files = getPrFiles(pr);
+        const currentFile = files[selectedFileIdx] || files[0];
+
+        const fileListHtml = files.map((f, idx) => `
+          <button
+            type="button"
+            onclick="selectDiffFile(${idx})"
+            class="w-full text-left px-gutter-md py-gutter-sm rounded border transition-colors duration-state-change ease-state-change flex items-center justify-between gap-gutter-sm ${idx === selectedFileIdx ? 'bg-surface-container-low border-primary text-on-surface' : 'bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-primary'}"
+          >
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">${f.name}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm shrink-0 tabular-nums">${f.stats}</span>
+          </button>
+        `).join('');
+
+        let diffHtml = '';
+        if (diffMode === 'split') {
+          diffHtml = currentFile.hunks.map(h => {
+            const leftBg = h.type === 'del' ? 'bg-error-container text-on-error-container' : 'bg-surface-container-lowest text-on-surface-variant';
+            const rightBg = h.type === 'add' ? 'bg-success-container text-on-success-container' : 'bg-surface-container-lowest text-on-surface';
+            const leftText = h.type === 'add' ? '' : h.text;
+            const rightText = h.type === 'del' ? '' : h.text;
+            return `
+              <div class="grid grid-cols-2 divide-x divide-outline-variant font-mono text-mono-sm">
+                <div class="flex items-start gap-gutter-sm px-gutter-md py-1 ${leftBg}">
+                  <span class="w-6 text-right opacity-70 tabular-nums select-none">${h.type === 'add' ? '' : h.line}</span>
+                  <code class="flex-1 whitespace-pre-wrap break-all">${leftText}</code>
+                </div>
+                <div class="flex items-start gap-gutter-sm px-gutter-md py-1 ${rightBg}">
+                  <span class="w-6 text-right opacity-70 tabular-nums select-none">${h.type === 'del' ? '' : h.line}</span>
+                  <code class="flex-1 whitespace-pre-wrap break-all">${rightText}</code>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          diffHtml = currentFile.hunks.map(h => {
+            const rowClass = h.type === 'add'
+              ? 'bg-success-container text-on-success-container'
+              : h.type === 'del'
+                ? 'bg-error-container text-on-error-container'
+                : 'bg-surface-container-lowest text-on-surface';
+            const sign = h.type === 'add' ? '+' : h.type === 'del' ? '-' : ' ';
+            return `
+              <div class="flex items-start gap-gutter-md px-gutter-md py-1 font-mono text-mono-sm ${rowClass}">
+                <span class="w-8 text-right opacity-70 tabular-nums select-none">${h.line}</span>
+                <span class="w-4 select-none">${sign}</span>
+                <code class="flex-1 whitespace-pre-wrap break-all">${h.text}</code>
+              </div>
+            `;
+          }).join('');
+        }
+
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-start">
+            <aside class="md:col-span-4 flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Changed Files (${pr.filesCount})</span>
+              <div class="flex flex-col gap-gutter-xs">
+                ${fileListHtml}
+              </div>
+            </aside>
+            <div class="md:col-span-8 rounded border border-outline-variant overflow-hidden">
+              <div class="px-gutter-md py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">${currentFile.name}</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${currentFile.stats}</span>
+              </div>
+              <div class="divide-y divide-outline-variant/40">
+                ${diffHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (drawerTab === 'comments') {
+        const commentsHtml = pr.comments.length > 0
+          ? pr.comments.map(c => `
+              <div class="p-gutter-lg rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">${c.author}</span>
+                    <span class="px-gutter-xs py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">${c.role}</span>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${c.time}</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">${c.text}</p>
+              </div>
+            `).join('')
+          : `<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No review comments yet. Leave feedback or approve below.</p>`;
+
+        body.innerHTML = `
+          <div class="flex flex-col gap-gutter-md">
+            ${commentsHtml}
+            <div class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+              <label for="modal-comment-input" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Add review comment</label>
+              <textarea id="modal-comment-input" rows="2" placeholder="Leave inline feedback or approval note..." class="w-full p-gutter-md rounded bg-surface-container-lowest border border-outline-variant font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary"></textarea>
+              <div class="flex justify-end">
+                <button type="button" onclick="postModalComment(${pr.id})" class="px-gutter-lg py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change ease-state-change">Post comment</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const checks = [
+          { name: 'TypeScript & ESLint', status: 'Passed', duration: '42s', variant: 'success' },
+          { name: 'Unit & Integration Suite', status: 'Passed', duration: '1m 48s', variant: 'success' },
+          { name: 'ClickHouse Query Benchmark', status: pr.ciVariant === 'warning' ? 'Running' : 'Passed', duration: '2m 10s', variant: pr.ciVariant === 'warning' ? 'warning' : 'success' },
+          { name: 'Dependency & Secret Scan', status: 'Passed', duration: '19s', variant: 'success' }
+        ];
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            ${checks.map(ch => `
+              <div class="p-gutter-lg rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">${ch.name}</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Duration ${ch.duration}</span>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ${getBadgeClasses(ch.variant)}">${ch.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      const footer = document.getElementById('modal-footer');
+      footer.innerHTML = `
+        <button
+          type="button"
+          onclick="quickAction(event, ${pr.id}, 'changes-requested', 'marked changes requested')"
+          class="px-gutter-lg py-gutter-sm rounded bg-error-container text-on-error-container font-label text-label-lg hover:bg-error hover:text-on-error transition-colors duration-state-change ease-state-change"
+        >
+          <span data-design-text-token="label-lg">Request changes</span>
+        </button>
+        <div class="flex items-center gap-gutter-sm">
+          <button
+            type="button"
+            onclick="quickAction(event, ${pr.id}, 'needs-review', 'moved to Needs Review')"
+            class="px-gutter-lg py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg">Re-request review</span>
+          </button>
+          <button
+            type="button"
+            onclick="quickAction(event, ${pr.id}, 'approved', 'approved & ready')"
+            class="px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg">Approve PR</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('pr-modal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeDrawer();
+    });
+
+    // Initial render
+    renderBoard();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — Alluvial PR Flow (Crépuscule Editorial Palette)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Jira Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call_split</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface">PulsePR</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">PR Flow Analytics · Crépuscule Editorial Palette</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div role="group" aria-label="Queue layout switcher" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+            <a href="../pr-queue/AIReviewQueueView.html" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">Pipeline View</a>
+            <a href="../pr-queue-mcp/AIReviewQueueMCPWorkflow.html" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">MCP Hub Diagram</a>
+            <a href="../pr-analytics-graphs/PRAnalyticsGraphsView.html" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface whitespace-nowrap">PulsePR Palette</a>
+            <span class="px-gutter-sm py-1 rounded-sm font-label text-label-sm bg-surface-container-lowest text-primary whitespace-nowrap">Crépuscule Palette</span>
+          </div>
+          <button type="button" onclick="openOnboardingModal()" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">help</span>
+            <span>Quickstart</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-0">
+      <!-- Jira Left Sidebar -->
+      <aside aria-label="Project navigation" class="w-52 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-lg">
+        <nav class="flex flex-col gap-0.5">
+          <span class="px-gutter-sm pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workspace</span>
+          <a href="../developer-view/DeveloperWorkspaceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span>Developer View</span>
+          </a>
+          <a href="../team-lead-squad/TeamLeadSquadView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">supervisor_account</span>
+            <span>Team Lead (Squads)</span>
+          </a>
+          <a href="../repo-view/RepoView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_data</span>
+            <span>Repositories</span>
+          </a>
+          <a href="../pr-queue/AIReviewQueueView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+            <span>AI PR Queue</span>
+          </a>
+          <span aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span>PR Flow Graphs</span>
+          </span>
+          <a href="../ci-coverage/TestCoverageAndCIPipeline.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            <span>Coverage &amp; CI/CD</span>
+          </a>
+          <a href="../knowledge-base/KnowledgeBaseView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            <span>Knowledge Base</span>
+          </a>
+          <a href="../playbooks/PlaybooksView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">playlist_play</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="../pr-kanban-sidebar/PRKanbanJiraSidebar.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span>Kanban Board</span>
+          </a>
+
+          <span class="px-gutter-sm pt-4 pb-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Settings</span>
+          <a href="../admin-settings/AdminGovernanceView.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin &amp; Policies</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Graphs Content -->
+      <main class="flex-1 min-w-0 p-gutter-xl pb-24 flex flex-col gap-gutter-xl bg-surface">
+        <!-- Header & Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-body text-body-sm text-on-surface-variant">Spaces / analytics-platform / Crépuscule Editorial Variation</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">PR Flow &amp; Issue Mapping — Editorial</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" onclick="setFilter(&#39;all&#39;)" class="px-2.5 py-1 rounded bg-surface-container text-on-surface font-label text-label-sm whitespace-nowrap">All Flows (1,420)</button>
+            <button type="button" onclick="setFilter(&#39;Hotfix&#39;)" class="px-2.5 py-1 rounded bg-tertiary-container text-on-tertiary-container font-label text-label-sm whitespace-nowrap">Hotfix (148)</button>
+            <button type="button" onclick="setFilter(&#39;Feature&#39;)" class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap">Feature (612)</button>
+            <button type="button" onclick="setFilter(&#39;Infra&#39;)" class="px-2.5 py-1 rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">Infra (240)</button>
+            <button type="button" onclick="setFilter(&#39;Change&#39;)" class="px-2.5 py-1 rounded bg-surface-container text-on-surface font-label text-label-sm whitespace-nowrap">Change (260)</button>
+            <button type="button" onclick="setFilter(&#39;Prompt&#39;)" class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm whitespace-nowrap">Prompt (160)</button>
+          </div>
+        </div>
+
+        <!-- 1. 5-Column Translucent Overlapping Alluvial (Crépuscule Editorial Palette) -->
+        <section aria-label="5-column overlapping alluvial PR diagram" class="rounded bg-surface-container-low border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="w-full overflow-x-auto">
+            <svg id="crepuscule-svg" viewBox="0 0 980 350" class="w-full h-auto min-w-[840px]" role="img" aria-label="5-column overlapping alluvial flow in Crépuscule editorial palette"></svg>
+          </div>
+          <div class="flex flex-col items-center gap-1 pt-gutter-xs border-t border-outline-variant/60">
+            <h2 class="font-headline text-headline-md text-on-surface">PR Context, Classification &amp; AI Skill Convergence</h2>
+            <span id="crepuscule-caption" class="font-body text-body-sm text-on-surface-variant">Click any flow ribbon to inspect its end-to-end path · Olive-Gold, Dusty Rose, Sage-Teal, Slate-Indigo &amp; Muted Plum palette</span>
+          </div>
+        </section>
+
+        <!-- 2. Multi-Strand Thread Alluvial (Crépuscule Editorial Palette) -->
+        <section aria-label="Multi-strand thread alluvial diagram" class="rounded bg-surface-container-low border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-l-4 border-outline pl-gutter-md">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface uppercase tracking-wide">2026 PRs By Change Type &amp; Squad</h2>
+              <span class="font-body text-body-sm text-on-surface-variant">Distribution of 1,420 PRs from Git Provider → Change Type → Squad &amp; AI Gate</span>
+            </div>
+            <span id="thread-caption" class="font-mono text-mono-sm text-on-surface-variant">1,420 PRs · Crépuscule Palette</span>
+          </div>
+
+          <div class="w-full overflow-x-auto">
+            <svg id="thread-svg" viewBox="0 0 980 410" class="w-full h-auto min-w-[840px]" role="img" aria-label="Multi-strand alluvial diagram in Crépuscule editorial palette"></svg>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Quickstart Modal -->
+  <div id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-xl rounded bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 id="onboarding-title" class="font-title text-title-md text-on-surface">Crépuscule Editorial Palette — Color Key</h2>
+        <button type="button" onclick="closeOnboardingModal()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close modal">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md text-body-sm">
+        <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">5-Tone Editorial Harmony</span>
+          <span class="text-on-surface-variant">Olive-Gold (Infra), Dusty Rose (Hotfix), Sage-Teal (Prompt), Slate-Indigo (Feature), and Muted Plum (Change) create soft, high-legibility translucent intersections.</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeOnboardingModal()" class="px-gutter-md py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CREPUSCULE = {
+      Feature: '#5C7AA8', // Slate-Indigo
+      Change:  '#8E5B9A', // Muted Plum
+      Infra:   '#9E9B5B', // Olive-Gold
+      Prompt:  '#4F9A8B', // Sage-Teal
+      Hotfix:  '#A95B6E'  // Dusty Rose
+    };
+
+    let activeFilter = 'all';
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      document.getElementById('crepuscule-caption').textContent = cat === 'all'
+        ? 'Click any flow ribbon to inspect its end-to-end path · Olive-Gold, Dusty Rose, Sage-Teal, Slate-Indigo & Muted Plum palette'
+        : `Highlighted stream: ${cat} — click "All Flows" to reset`;
+      document.getElementById('thread-caption').textContent = cat === 'all'
+        ? '1,420 PRs · Crépuscule Palette'
+        : `Filtered: ${cat} PRs`;
+      renderCrepuscule();
+      renderThreadAlluvial();
+    }
+
+    function ribbon(x1, y1, h1, x2, y2, h2) {
+      const mx = (x1 + x2) / 2;
+      return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2} L ${x2} ${y2 + h2} C ${mx} ${y2 + h2}, ${mx} ${y1 + h1}, ${x1} ${y1 + h1} Z`;
+    }
+
+    function renderCrepuscule() {
+      const cols = [118, 304, 492, 682, 862];
+      const barW = 5;
+
+      const c1 = [
+        { label: 'Bitbucket Cloud', y: 26, h: 170 },
+        { label: 'GitHub Enterprise', y: 206, h: 108 },
+        { label: 'Bitbucket DC', y: 322, h: 18 }
+      ];
+      const c2 = [
+        { label: 'Core API Squad', y: 26, h: 92 },
+        { label: 'Query Engine', y: 126, h: 72 },
+        { label: 'Platform Infra', y: 206, h: 52 },
+        { label: 'AI Platform', y: 266, h: 42 },
+        { label: 'Frontend & SDK', y: 316, h: 24 }
+      ];
+      const c3 = [
+        { label: 'Feature (612)', y: 26, h: 112, cat: 'Feature' },
+        { label: 'Change (260)', y: 146, h: 56, cat: 'Change' },
+        { label: 'Infra (240)', y: 210, h: 52, cat: 'Infra' },
+        { label: 'Prompt (160)', y: 270, h: 36, cat: 'Prompt' },
+        { label: 'Hotfix (148)', y: 314, h: 26, cat: 'Hotfix' }
+      ];
+      const c4 = [
+        { label: 'Feature & Test Delta', y: 26, h: 108, cat: 'Feature' },
+        { label: 'API Schema Auditor', y: 142, h: 56, cat: 'Change' },
+        { label: 'Infra Policy Guard', y: 206, h: 52, cat: 'Infra' },
+        { label: 'Prompt Eval Gate', y: 266, h: 38, cat: 'Prompt' },
+        { label: 'Hotfix Safety', y: 312, h: 28, cat: 'Hotfix' }
+      ];
+      const c5 = [
+        { label: 'AI Auto-Approved', y: 26, h: 116 },
+        { label: 'Jira Status Synced', y: 150, h: 58 },
+        { label: 'Human Sign-off', y: 216, h: 54 },
+        { label: 'KB Doc Updated', y: 278, h: 34 },
+        { label: 'Canary Verified', y: 320, h: 20 }
+      ];
+
+      const flows = [
+        [0, 28, 72, 1, 28, 72, CREPUSCULE.Infra, 'Infra'],
+        [0, 100, 48, 1, 128, 48, CREPUSCULE.Feature, 'Feature'],
+        [0, 148, 36, 1, 208, 36, CREPUSCULE.Hotfix, 'Hotfix'],
+        [0, 184, 12, 1, 316, 12, CREPUSCULE.Change, 'Change'],
+        [1, 208, 20, 1, 98, 20, CREPUSCULE.Hotfix, 'Hotfix'],
+        [1, 228, 24, 1, 174, 24, CREPUSCULE.Change, 'Change'],
+        [1, 252, 16, 1, 242, 16, CREPUSCULE.Infra, 'Infra'],
+        [1, 268, 40, 1, 266, 40, CREPUSCULE.Prompt, 'Prompt'],
+        [2, 322, 14, 1, 326, 14, CREPUSCULE.Hotfix, 'Hotfix'],
+
+        [1, 28, 64, 2, 28, 64, CREPUSCULE.Infra, 'Infra'],
+        [1, 92, 16, 2, 314, 14, CREPUSCULE.Hotfix, 'Hotfix'],
+        [1, 108, 10, 2, 146, 14, CREPUSCULE.Change, 'Change'],
+        [1, 128, 46, 2, 92, 46, CREPUSCULE.Feature, 'Feature'],
+        [1, 174, 24, 2, 160, 24, CREPUSCULE.Change, 'Change'],
+        [1, 208, 48, 2, 212, 48, CREPUSCULE.Infra, 'Infra'],
+        [1, 266, 36, 2, 270, 36, CREPUSCULE.Prompt, 'Prompt'],
+        [1, 316, 18, 2, 184, 18, CREPUSCULE.Change, 'Change'],
+        [1, 328, 12, 2, 328, 12, CREPUSCULE.Hotfix, 'Hotfix'],
+
+        [2, 28, 106, 3, 28, 106, CREPUSCULE.Prompt, 'Prompt'],
+        [2, 146, 54, 3, 142, 54, CREPUSCULE.Feature, 'Feature'],
+        [2, 210, 50, 3, 206, 50, CREPUSCULE.Infra, 'Infra'],
+        [2, 270, 36, 3, 266, 36, CREPUSCULE.Prompt, 'Prompt'],
+        [2, 314, 26, 3, 312, 26, CREPUSCULE.Hotfix, 'Hotfix'],
+
+        [3, 28, 74, 4, 28, 74, CREPUSCULE.Change, 'Change'],
+        [3, 102, 22, 4, 150, 22, CREPUSCULE.Feature, 'Feature'],
+        [3, 124, 12, 4, 278, 12, CREPUSCULE.Prompt, 'Prompt'],
+        [3, 142, 34, 4, 102, 34, CREPUSCULE.Change, 'Change'],
+        [3, 176, 20, 4, 172, 20, CREPUSCULE.Hotfix, 'Hotfix'],
+        [3, 206, 36, 4, 216, 36, CREPUSCULE.Infra, 'Infra'],
+        [3, 242, 14, 4, 192, 14, CREPUSCULE.Infra, 'Infra'],
+        [3, 266, 20, 4, 252, 18, CREPUSCULE.Prompt, 'Prompt'],
+        [3, 286, 18, 4, 292, 18, CREPUSCULE.Prompt, 'Prompt'],
+        [3, 312, 14, 4, 216, 14, CREPUSCULE.Hotfix, 'Hotfix'],
+        [3, 326, 14, 4, 320, 18, CREPUSCULE.Hotfix, 'Hotfix']
+      ];
+
+      let svg = '';
+      flows.forEach(([cIdx, y1, h1, cIdx2, y2, h2, color, cat]) => {
+        const op = (activeFilter === 'all' || activeFilter === cat) ? 0.36 : 0.06;
+        svg += `<path d="${ribbon(cols[cIdx] + barW, y1, h1, cols[cIdx2], y2, h2)}" fill="${color}" fill-opacity="${op}" class="cursor-pointer transition-opacity" onclick="setFilter('${cat}')" />`;
+      });
+
+      const drawCol = (items, x, labelSide) => {
+        items.forEach(item => {
+          const clickAttr = item.cat ? `onclick="setFilter('${item.cat}')" class="cursor-pointer"` : '';
+          svg += `<g ${clickAttr}>`;
+          svg += `<rect x="${x}" y="${item.y}" width="${barW}" height="${item.h}" fill="#172B4D" rx="1" />`;
+          const tx = labelSide === 'left' ? x - 7 : x + barW + 7;
+          const anchor = labelSide === 'left' ? 'end' : 'start';
+          svg += `<text x="${tx}" y="${item.y + item.h / 2 + 3.5}" text-anchor="${anchor}" fill="#172B4D" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">${item.label}</text>`;
+          svg += `</g>`;
+        });
+      };
+
+      drawCol(c1, cols[0], 'left');
+      drawCol(c2, cols[1], 'left');
+      drawCol(c3, cols[2], 'left');
+      drawCol(c4, cols[3], 'left');
+      drawCol(c5, cols[4], 'right');
+
+      document.getElementById('crepuscule-svg').innerHTML = svg;
+    }
+
+    function renderThreadAlluvial() {
+      const x1 = 92, x2 = 420, x3 = 755, bw = 24;
+
+      const leftBars = [
+        { label: 'Bitbucket', count: 860, y: 20, h: 215, color: CREPUSCULE.Feature },
+        { label: 'GitHub', count: 560, y: 248, h: 140, color: CREPUSCULE.Change }
+      ];
+
+      const midBars = [
+        { label: 'Feature', count: 612, y: 20, h: 138, color: CREPUSCULE.Feature, cat: 'Feature' },
+        { label: 'Change', count: 260, y: 168, h: 62, color: CREPUSCULE.Change, cat: 'Change' },
+        { label: 'Infra', count: 240, y: 240, h: 58, color: CREPUSCULE.Infra, cat: 'Infra' },
+        { label: 'Prompt Changes', count: 160, y: 308, h: 40, color: CREPUSCULE.Prompt, cat: 'Prompt' },
+        { label: 'Hotfix', count: 148, y: 358, h: 34, color: CREPUSCULE.Hotfix, cat: 'Hotfix' }
+      ];
+
+      const rightBars = [
+        { label: 'Core API · Feature Safety', count: 480, y: 20, h: 102, color: '#758195' },
+        { label: 'Query Engine · Perf Gate', count: 360, y: 132, h: 78, color: '#758195' },
+        { label: 'Platform Infra · SOC2 Lock', count: 240, y: 220, h: 58, color: '#758195' },
+        { label: 'AI Platform · Golden Eval', count: 160, y: 288, h: 42, color: '#758195' },
+        { label: 'Frontend & SDK · SemVer', count: 180, y: 340, h: 48, color: '#758195' }
+      ];
+
+      const leftToMid = [
+        [25, 25, 22, 4.2, CREPUSCULE.Feature, 'Feature'],
+        [120, 171, 9, 4.2, CREPUSCULE.Feature, 'Feature'],
+        [162, 243, 9, 4.2, CREPUSCULE.Infra, 'Infra'],
+        [204, 361, 5, 4.2, CREPUSCULE.Hotfix, 'Hotfix'],
+        [253, 118, 9, 4.2, CREPUSCULE.Change, 'Feature'],
+        [294, 210, 4, 4.2, CREPUSCULE.Change, 'Change'],
+        [314, 282, 3, 4.2, CREPUSCULE.Infra, 'Infra'],
+        [330, 311, 8, 4.2, CREPUSCULE.Prompt, 'Prompt'],
+        [368, 380, 3, 4.2, CREPUSCULE.Hotfix, 'Hotfix']
+      ];
+
+      const midToRight = [
+        [25, 24, 15, 4.2, CREPUSCULE.Feature, 'Feature'],
+        [90, 136, 12, 4.2, CREPUSCULE.Feature, 'Feature'],
+        [142, 344, 4, 4.2, CREPUSCULE.Feature, 'Feature'],
+        [172, 92, 6, 4.2, CREPUSCULE.Change, 'Change'],
+        [198, 190, 4, 4.2, CREPUSCULE.Change, 'Change'],
+        [216, 364, 4, 4.2, CREPUSCULE.Change, 'Change'],
+        [244, 224, 12, 4.2, CREPUSCULE.Infra, 'Infra'],
+        [312, 292, 8, 4.2, CREPUSCULE.Prompt, 'Prompt'],
+        [362, 114, 3, 4.2, CREPUSCULE.Hotfix, 'Hotfix'],
+        [376, 200, 3, 4.2, CREPUSCULE.Hotfix, 'Hotfix']
+      ];
+
+      let svg = '';
+      const drawStrands = (bundles, sx, ex) => {
+        const mx = (sx + ex) / 2;
+        bundles.forEach(([ys, ye, count, step, color, cat]) => {
+          const op = (activeFilter === 'all' || activeFilter === cat) ? 0.72 : 0.12;
+          for (let i = 0; i < count; i++) {
+            const yA = ys + i * step;
+            const yB = ye + i * step;
+            svg += `<path d="M ${sx} ${yA} C ${mx} ${yA}, ${mx} ${yB}, ${ex} ${yB}" fill="none" stroke="${color}" stroke-width="1.4" stroke-opacity="${op}" class="cursor-pointer" onclick="setFilter('${cat}')" />`;
+          }
+        });
+      };
+
+      drawStrands(leftToMid, x1 + bw, x2);
+      drawStrands(midToRight, x2 + bw, x3);
+
+      leftBars.forEach(b => {
+        svg += `<rect x="${x1}" y="${b.y}" width="${bw}" height="${b.h}" fill="${b.color}" rx="2" />`;
+        svg += `<text x="${x1 + bw / 2}" y="${b.y + b.h / 2 + 4}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${b.count}</text>`;
+        svg += `<text x="${x1 - 8}" y="${b.y + b.h / 2 + 4}" text-anchor="end" fill="#172B4D" font-size="11" font-weight="600" font-family="Inter, sans-serif">${b.label}</text>`;
+      });
+
+      midBars.forEach(b => {
+        svg += `<g class="cursor-pointer" onclick="setFilter('${b.cat}')">`;
+        svg += `<rect x="${x2}" y="${b.y}" width="${bw}" height="${b.h}" fill="${b.color}" rx="2" />`;
+        svg += `<text x="${x2 + bw / 2}" y="${b.y + b.h / 2 + 4}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${b.count}</text>`;
+        svg += `<text x="${x2 + bw + 8}" y="${b.y + b.h / 2 + 4}" text-anchor="start" fill="#172B4D" font-size="11" font-weight="600" font-family="Inter, sans-serif">${b.label}</text>`;
+        svg += `</g>`;
+      });
+
+      rightBars.forEach(b => {
+        svg += `<rect x="${x3}" y="${b.y}" width="${bw}" height="${b.h}" fill="${b.color}" rx="2" />`;
+        svg += `<text x="${x3 + bw / 2}" y="${b.y + b.h / 2 + 4}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${b.count}</text>`;
+        svg += `<text x="${x3 + bw + 8}" y="${b.y + b.h / 2 + 4}" text-anchor="start" fill="#172B4D" font-size="11" font-weight="600" font-family="Inter, sans-serif">${b.label}</text>`;
+      });
+
+      document.getElementById('thread-svg').innerHTML = svg;
+    }
+
+    function openOnboardingModal() { document.getElementById('onboarding-modal').classList.remove('hidden'); }
+    function closeOnboardingModal() { document.getElementById('onboarding-modal').classList.add('hidden'); }
+
+    renderCrepuscule();
+    renderThreadAlluvial();
+  </script>
+
+
+</body></html>

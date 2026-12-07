@@ -1,0 +1,869 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePR — PR #1428 Detail &amp; Review View</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C66E4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E9F2FF',
+        'on-primary-container': '#0055CC',
+        'secondary': '#1B7650',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCFFF1',
+        'on-secondary-container': '#164B35',
+        'tertiary': '#AE2E24',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFECEB',
+        'on-tertiary-container': '#5D1F1A',
+        'success': '#1B7650',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFFF1',
+        'on-success-container': '#164B35',
+        'warning': '#7F5F01',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF7D6',
+        'on-warning-container': '#533F04',
+        'error': '#C9372C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFECEB',
+        'on-error-container': '#AE2E24',
+        'background': '#FFFFFF',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F1F2F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F8F9',
+        'surface-container': '#F1F2F4',
+        'surface-container-high': '#EBECF0',
+        'surface-container-highest': '#DFE1E6',
+        'on-surface': '#172B4D',
+        'surface-variant': '#F1F2F4',
+        'on-surface-variant': '#44546F',
+        'outline': '#758195',
+        'outline-variant': '#DFE1E6',
+        'inverse-surface': '#172B4D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#579DFF',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-flow {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.4s linear infinite;
+    }
+    .animate-reveal {
+      animation: revealUp 240ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-flow, .animate-reveal { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Contextual Detail Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-lg min-w-0">
+          <a href="../pr-kanban/PRReviewKanbanDashboard.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:border-primary transition-colors duration-state-change ease-state-change shrink-0 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back to Board</span>
+          </a>
+
+          <div class="h-6 w-px bg-outline-variant hidden sm:block" aria-hidden="true"></div>
+
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">#1428</span>
+              <span id="pr-status-badge" class="px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Needs Review · SLA 14h</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">feat/query-cache-tiering → main</span>
+            </div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Tiered query cache invalidation</h1>
+          </div>
+        </div>
+
+        <!-- Key Actions Bar -->
+        <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" onclick="setPrStatus(&#39;changes&#39;, &#39;Changes Requested&#39;, &#39;bg-error-container text-on-error-container&#39;, &#39;PR #1428 marked Changes Requested&#39;)" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-error-container text-on-error-container border border-error/20 font-label text-label-lg hover:bg-error hover:text-on-error transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="label-lg">Request changes</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="setPrStatus(&#39;review&#39;, &#39;Needs Review · Re-requested&#39;, &#39;bg-surface-container text-on-surface-variant border border-outline-variant&#39;, &#39;Re-requested review on PR #1428&#39;)" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="label-lg">Re-request review</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button id="primary-approve-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="approveOrMerge()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span id="primary-approve-label" data-design-text-token="label-lg">Approve PR</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Detail Content -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-page-margin py-gutter-xl pb-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Full-Width AI SDLC Insights: Upstream & Downstream Impact Graph -->
+      <section aria-label="Upstream and downstream impact graph" class="lg:col-span-12 rounded bg-surface-container-lowest border border-outline-variant overflow-hidden animate-reveal">
+        <div class="px-gutter-xl py-gutter-md bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">hub</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">AI SDLC Insights — Upstream &amp; Downstream Impact</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Blast Radius: Low Risk</span>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-mono text-mono-sm">3 Upstream · 4 Downstream</span>
+          </div>
+        </div>
+
+        <div class="p-gutter-xl bg-surface-container-lowest flex flex-col gap-gutter-lg">
+          <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <!-- Upstream Nodes -->
+            <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Upstream Callers</span>
+              <button type="button" onclick="selectGraphNode(&#39;ingest&#39;)" data-graph-node="ingest" class="w-full text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-primary transition-colors duration-state-change ease-state-change flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">input</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Event Ingest API</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">12.4k req/min · gRPC</span>
+                  </div>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Healthy</span>
+              </button>
+              <button type="button" onclick="selectGraphNode(&#39;quota&#39;)" data-graph-node="quota" class="w-full text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-primary transition-colors duration-state-change ease-state-change flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">verified_user</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Workspace Quota Service</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Tag emitter · REST</span>
+                  </div>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Healthy</span>
+              </button>
+              <button type="button" onclick="selectGraphNode(&#39;router&#39;)" data-graph-node="router" class="w-full text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-primary transition-colors duration-state-change ease-state-change flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">alt_route</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">ClickHouse Router</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Partition invalidation</span>
+                  </div>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Healthy</span>
+              </button>
+            </div>
+
+            <!-- Center Focal Node + Animated Flow Connectors -->
+            <div class="lg:col-span-4 flex flex-col items-center gap-gutter-md">
+              <div class="hidden lg:block w-full" aria-hidden="true">
+                <svg viewBox="0 0 320 48" class="w-full h-10 overflow-visible">
+                  <path d="M 10 24 C 90 24, 110 24, 160 24" fill="none" stroke="#1D4ED8" stroke-width="2" class="animate-flow"></path>
+                  <path d="M 160 24 C 210 24, 230 24, 310 24" fill="none" stroke="#006A61" stroke-width="2" class="animate-flow"></path>
+                  <circle cx="160" cy="24" r="5" fill="#1D4ED8"></circle>
+                </svg>
+              </div>
+
+              <button type="button" onclick="selectGraphNode(&#39;pr1428&#39;)" data-graph-node="pr1428" class="w-full text-left p-gutter-lg rounded bg-surface-container-low border-2 border-primary flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm">PR #1428 · CHANGE</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">-38% Redis CPU</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">memory</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Query Cache Tiering</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">src/core/query-cache-tiering.ts</span>
+                <div class="pt-gutter-xs border-t border-outline-variant flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">P99 Latency</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">142ms → 88ms</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Downstream Nodes -->
+            <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Downstream Impacted</span>
+              <button type="button" onclick="selectGraphNode(&#39;query-engine&#39;)" data-graph-node="query-engine" class="w-full text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-secondary transition-colors duration-state-change ease-state-change flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-secondary shrink-0" aria-hidden="true">speed</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Dashboard Query Engine</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Cache hit 94.2% (+4.1%)</span>
+                  </div>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Improved</span>
+              </button>
+              <button type="button" onclick="selectGraphNode(&#39;csv-worker&#39;)" data-graph-node="csv-worker" class="w-full text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-secondary transition-colors duration-state-change ease-state-change flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-secondary shrink-0" aria-hidden="true">table_view</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">CSV Export Worker</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Reads tiered tag state</span>
+                  </div>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Verified</span>
+              </button>
+              <button type="button" onclick="selectGraphNode(&#39;alert-eval&#39;)" data-graph-node="alert-eval" class="w-full text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-secondary transition-colors duration-state-change ease-state-change flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-secondary shrink-0" aria-hidden="true">notifications_active</span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Alert Evaluator &amp; SDK</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Sub-second invalidation</span>
+                  </div>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Verified</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Graph Node Telemetry Inspector Bar -->
+          <div id="graph-inspector-bar" class="px-gutter-lg py-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">analytics</span>
+              <span id="graph-inspector-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">PR #1428 · Query Cache Tiering</span>
+              <span id="graph-inspector-detail" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Replaces Redis KEYS scan with O(1) tag invalidation across 4 downstream consumers.</span>
+            </div>
+            <span id="graph-inspector-metric" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">Trace Coverage: 100% · Canary Error Rate: 0.00%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full-Width Enterprise Verification Gates (Test Matrix, SONAR, CI/CD) -->
+      <section aria-label="Quality and verification gates" class="lg:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <!-- Test Cases Coverage Card -->
+        <article class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fact_check</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Test Suite Coverage</h2>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">232/232 Passed</span>
+          </header>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Component</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">48/48 · 96.2%</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Unit</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">142/142 · 94.8%</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">End-to-End</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">24/24 · 100%</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Acceptance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">18/18 · 100%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- SONAR Quality Gate Card -->
+        <article class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">security</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SONAR Quality Gate</h2>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Passing · Grade A</span>
+          </header>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bugs / Vulns</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">0 Bugs · 0 Vuln</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Code Smells</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">2 Minor</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">New Coverage</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">95.4%</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Duplication</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">0.4%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- CI / CD Pipeline Card -->
+        <article class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">rocket_launch</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">CI / CD Pipeline</h2>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Succeeded · 4m 59s</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between py-1 border-b border-outline-variant/50">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">1. Build &amp; Typecheck</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">Passed · 42s</span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-b border-outline-variant/50">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">2. Full Test Matrix + Sonar</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">Passed · 2m 38s</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">3. Staging Canary Deploy</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">Live · 1m 39s</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Left / Main Column: Description, Evidence & Screenshots, Diff Viewer, Review Thread -->
+      <div class="lg:col-span-8 flex flex-col gap-gutter-xl min-w-0">
+
+        <!-- PR Summary Card -->
+        <section aria-label="Pull request summary" class="p-gutter-xl rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Summary</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">commit a94f2c1 · +184 -42 · 6 files</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty max-w-prose">
+            Replaces wildcard Redis key scans during workspace query invalidation with tagged cache tiers. Benchmarked 38% lower Redis CPU under burst invalidations and eliminates P99 tail latency spikes on large dashboards.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Closes #1402</span>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Benchmark -38% CPU</span>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm">Zero schema changes</span>
+          </div>
+        </section>
+
+        <!-- Evidence & Screenshots -->
+        <section aria-label="Verification evidence and screenshots" class="p-gutter-xl rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">photo_library</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Evidence &amp; Screenshots</h2>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">3 Artifacts Attached</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+            <!-- Evidence 1: Redis CPU Benchmark -->
+            <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col justify-between gap-gutter-sm">
+              <div class="h-24 rounded bg-surface-container-lowest border border-outline-variant p-gutter-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Redis CPU</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">-38%</span>
+                </div>
+                <div class="flex items-end gap-1.5 h-12">
+                  <div class="flex-1 bg-error-container rounded-sm h-11"></div>
+                  <div class="flex-1 bg-error-container rounded-sm h-10"></div>
+                  <div class="flex-1 bg-warning-container rounded-sm h-8"></div>
+                  <div class="flex-1 bg-success-container rounded-sm h-6"></div>
+                  <div class="flex-1 bg-success-container rounded-sm h-5"></div>
+                  <div class="flex-1 bg-secondary-container rounded-sm h-4"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Redis Burst Flamegraph</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Captured in staging canary</span>
+              </div>
+            </div>
+
+            <!-- Evidence 2: P99 Query Latency -->
+            <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col justify-between gap-gutter-sm">
+              <div class="h-24 rounded bg-surface-container-lowest border border-outline-variant p-gutter-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">P99 Latency</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">88ms</span>
+                </div>
+                <svg viewBox="0 0 140 44" class="w-full h-12" aria-hidden="true">
+                  <polyline points="4,10 28,12 52,8 76,26 100,32 136,34" fill="none" stroke="#006A61" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Dashboard P99 Trace</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">142ms baseline → 88ms</span>
+              </div>
+            </div>
+
+            <!-- Evidence 3: Staging E2E Screenshot -->
+            <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant flex flex-col justify-between gap-gutter-sm">
+              <div class="h-24 rounded bg-surface-container-lowest border border-outline-variant p-gutter-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">E2E Snapshot</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">24/24</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="h-2 w-3/4 rounded-sm bg-surface-container"></div>
+                  <div class="h-2 w-full rounded-sm bg-success-container"></div>
+                  <div class="h-2 w-2/3 rounded-sm bg-surface-container"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Playwright Visual Diff</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">0px visual regression</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive Diff Viewer -->
+        <section aria-label="Diff viewer" class="rounded bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col">
+          <div class="px-gutter-xl py-gutter-md bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Diff Viewer</h2>
+              <div id="file-tabs" class="flex flex-wrap items-center gap-gutter-xs">
+                <!-- Populated by script -->
+              </div>
+            </div>
+
+            <div role="group" aria-label="Diff layout" class="inline-flex items-center p-0.5 rounded bg-surface-container border border-outline-variant gap-0.5">
+              <button type="button" data-diff-mode="unified" onclick="setDiffMode(&#39;unified&#39;)" class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface">Unified</button>
+              <button type="button" data-diff-mode="split" onclick="setDiffMode(&#39;split&#39;)" class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">Split</button>
+            </div>
+          </div>
+
+          <div id="diff-file-header" class="px-gutter-xl py-gutter-sm bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span id="diff-filename" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">src/core/query-cache-tiering.ts</span>
+            <span id="diff-filestats" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">+128 -34</span>
+          </div>
+
+          <div id="diff-code-container" class="divide-y divide-outline-variant/40">
+            <!-- Populated by script -->
+          </div>
+        </section>
+
+        <!-- Review Thread & Comment Composer -->
+        <section aria-label="Review thread" class="p-gutter-xl rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Review Thread</h2>
+            <span id="comment-count-badge" class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums">2 comments</span>
+          </div>
+
+          <div id="review-thread-list" class="flex flex-col gap-gutter-md">
+            <!-- Populated by script -->
+          </div>
+
+          <div class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+            <label for="detail-comment-input" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Add review comment</label>
+            <textarea id="detail-comment-input" rows="2" placeholder="Leave inline feedback, suggest a change, or add a merge note..." class="w-full p-gutter-md rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary"></textarea>
+            <div class="flex justify-end">
+              <button type="button" onclick="postComment()" class="px-gutter-lg py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-sm">Post comment</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Sidebar: Workflow Metadata, CI Checks, Merge Checklist -->
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+        <!-- Participants & SLA Card -->
+        <section aria-label="Workflow metadata" class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Workflow Details</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Author</span>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface font-label text-label-sm flex items-center justify-center">ML</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Maya Lin</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Reviewer</span>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center">AR</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Alex Rivera</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Stage</span>
+              <span id="sidebar-stage" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Needs Review</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Wait SLA</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warning tabular-nums">14h waiting</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- CI / QA Checks Card -->
+        <section aria-label="CI checks" class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">CI / QA Checks</h2>
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">4/4 Passed</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-outline-variant/50">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">TypeScript &amp; ESLint</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">42s</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-outline-variant/50">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Unit &amp; Integration Suite</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">1m 48s</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-outline-variant/50">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Redis Burst Benchmark</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">2m 10s</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Secret &amp; Dependency Scan</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">19s</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Merge Readiness Checklist -->
+        <section aria-label="Merge checklist" class="p-gutter-lg rounded bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Review Checklist</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-outline-variant text-primary focus:ring-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Unit tests cover cascade invalidation</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-outline-variant text-primary focus:ring-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">No breaking Redis key migrations</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input id="reviewer-signoff-checkbox" type="checkbox" class="rounded-sm border-outline-variant text-primary focus:ring-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Maintainer approval sign-off</span>
+            </label>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-30 px-gutter-lg py-gutter-md rounded bg-inverse-surface text-inverse-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-message" data-design-text-token="label-lg" class="font-label text-label-lg">Action completed</span>
+  </div>
+
+  <script>
+    const FILES = [
+      {
+        name: 'src/core/query-cache-tiering.ts',
+        short: 'query-cache-tiering.ts',
+        stats: '+128 -34',
+        hunks: [
+          { type: 'ctx', line: 82, text: 'export async function invalidateWorkspaceCache(workspaceId: string) {' },
+          { type: 'del', line: 83, text: '  const keys = await redis.keys(`query:${workspaceId}:*`);' },
+          { type: 'del', line: 84, text: '  if (keys.length) await redis.del(keys);' },
+          { type: 'add', line: 83, text: '  await cacheTier.invalidateTag(`ws:${workspaceId}`, { cascade: true });' },
+          { type: 'add', line: 84, text: '  metrics.increment("cache.invalidation.tiered", { workspaceId });' },
+          { type: 'ctx', line: 85, text: '  return true;' },
+          { type: 'ctx', line: 86, text: '}' }
+        ]
+      },
+      {
+        name: 'tests/query-cache-tiering.spec.ts',
+        short: 'query-cache-tiering.spec.ts',
+        stats: '+56 -8',
+        hunks: [
+          { type: 'ctx', line: 14, text: 'describe("invalidateWorkspaceCache", () => {' },
+          { type: 'add', line: 15, text: '  it("cascades tiered tag invalidation without KEYS scan", async () => {' },
+          { type: 'add', line: 16, text: '    await invalidateWorkspaceCache("ws_902");' },
+          { type: 'add', line: 17, text: '    expect(redis.keys).not.toHaveBeenCalled();' },
+          { type: 'ctx', line: 18, text: '  });' },
+          { type: 'ctx', line: 19, text: '});' }
+        ]
+      }
+    ];
+
+    const comments = [
+      {
+        author: 'Maya Lin',
+        role: 'Developer',
+        time: '14h ago',
+        text: 'Ready for review — benchmarked 38% lower Redis CPU under burst invalidations.'
+      },
+      {
+        author: 'Alex Rivera',
+        role: 'Reviewer',
+        time: '2h ago',
+        text: 'Tag cascade looks clean. Verifying the test assertion on redis.keys before approving.'
+      }
+    ];
+
+    let activeFileIdx = 0;
+    let diffMode = 'unified';
+    let isApproved = false;
+
+    function selectFile(idx) {
+      activeFileIdx = idx;
+      renderDiff();
+    }
+
+    function setDiffMode(mode) {
+      diffMode = mode;
+      document.querySelectorAll('[data-diff-mode]').forEach(btn => {
+        const active = btn.getAttribute('data-diff-mode') === mode;
+        btn.className = active
+          ? 'px-gutter-sm py-0.5 rounded-sm font-label text-label-sm bg-surface-container-lowest text-on-surface'
+          : 'px-gutter-sm py-0.5 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface';
+      });
+      renderDiff();
+    }
+
+    function renderDiff() {
+      const file = FILES[activeFileIdx];
+      document.getElementById('diff-filename').textContent = file.name;
+      document.getElementById('diff-filestats').textContent = file.stats;
+
+      document.getElementById('file-tabs').innerHTML = FILES.map((f, idx) => `
+        <button
+          type="button"
+          onclick="selectFile(${idx})"
+          class="px-gutter-sm py-gutter-xs rounded-sm font-mono text-mono-sm border transition-colors duration-state-change ease-state-change ${idx === activeFileIdx ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:border-primary'}"
+        >${f.short}</button>
+      `).join('');
+
+      const container = document.getElementById('diff-code-container');
+      if (diffMode === 'split') {
+        container.innerHTML = file.hunks.map(h => {
+          const leftBg = h.type === 'del' ? 'bg-error-container text-on-error-container' : 'bg-surface-container-lowest text-on-surface-variant';
+          const rightBg = h.type === 'add' ? 'bg-success-container text-on-success-container' : 'bg-surface-container-lowest text-on-surface';
+          const leftText = h.type === 'add' ? '' : h.text;
+          const rightText = h.type === 'del' ? '' : h.text;
+          return `
+            <div class="grid grid-cols-2 divide-x divide-outline-variant font-mono text-mono-sm">
+              <div class="flex items-start gap-gutter-sm px-gutter-md py-1.5 ${leftBg}">
+                <span class="w-6 text-right tabular-nums select-none">${h.type === 'add' ? '' : h.line}</span>
+                <code class="flex-1 whitespace-pre-wrap break-all">${leftText}</code>
+              </div>
+              <div class="flex items-start gap-gutter-sm px-gutter-md py-1.5 ${rightBg}">
+                <span class="w-6 text-right tabular-nums select-none">${h.type === 'del' ? '' : h.line}</span>
+                <code class="flex-1 whitespace-pre-wrap break-all">${rightText}</code>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = file.hunks.map(h => {
+          const rowClass = h.type === 'add'
+            ? 'bg-success-container text-on-success-container'
+            : h.type === 'del'
+              ? 'bg-error-container text-on-error-container'
+              : 'bg-surface-container-lowest text-on-surface';
+          const sign = h.type === 'add' ? '+' : h.type === 'del' ? '-' : ' ';
+          return `
+            <div class="flex items-start gap-gutter-md px-gutter-xl py-1.5 font-mono text-mono-sm ${rowClass}">
+              <span class="w-8 text-right tabular-nums select-none">${h.line}</span>
+              <span class="w-4 select-none">${sign}</span>
+              <code class="flex-1 whitespace-pre-wrap break-all">${h.text}</code>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderComments() {
+      document.getElementById('comment-count-badge').textContent = `${comments.length} comments`;
+      document.getElementById('review-thread-list').innerHTML = comments.map(c => `
+        <div class="p-gutter-lg rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">${c.author}</span>
+              <span class="px-gutter-xs py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">${c.role}</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${c.time}</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function postComment() {
+      const input = document.getElementById('detail-comment-input');
+      const text = input.value.trim();
+      if (!text) return;
+      comments.push({ author: 'Alex Rivera', role: 'Reviewer', time: 'Just now', text });
+      input.value = '';
+      renderComments();
+      showToast('Review comment posted');
+    }
+
+    function setPrStatus(state, badgeText, badgeClasses, toastMsg) {
+      const badge = document.getElementById('pr-status-badge');
+      badge.className = `px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ${badgeClasses}`;
+      badge.textContent = badgeText;
+      document.getElementById('sidebar-stage').textContent = badgeText;
+      if (state !== 'approved') {
+        isApproved = false;
+        document.getElementById('primary-approve-label').textContent = 'Approve PR';
+        document.getElementById('primary-approve-btn').className = 'inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap';
+      }
+      showToast(toastMsg);
+    }
+
+    function approveOrMerge() {
+      if (!isApproved) {
+        isApproved = true;
+        document.getElementById('reviewer-signoff-checkbox').checked = true;
+        setPrStatus('approved', 'Approved · Ready to Merge', 'bg-success-container text-on-success-container', 'PR #1428 approved & ready');
+        document.getElementById('primary-approve-label').textContent = 'Merge to main';
+        document.getElementById('primary-approve-btn').className = 'inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded bg-secondary text-on-secondary font-label text-label-lg hover:bg-secondary/90 transition-colors duration-state-change ease-state-change whitespace-nowrap';
+      } else {
+        setPrStatus('merged', 'Merged to main', 'bg-secondary-container text-on-secondary-container', 'PR #1428 merged to main');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    const GRAPH_NODES = {
+      ingest: {
+        title: 'Event Ingest API (Upstream)',
+        detail: 'Emits workspace write events at 12.4k req/min; triggers tag invalidation via gRPC.',
+        metric: 'Error Rate: 0.00% · p95: 14ms'
+      },
+      quota: {
+        title: 'Workspace Quota Service (Upstream)',
+        detail: 'Publishes tier-change tags when workspace plan or retention limits update.',
+        metric: 'Throughput: 410 msg/s · Zero drops'
+      },
+      router: {
+        title: 'ClickHouse Router (Upstream)',
+        detail: 'Signals partition compaction completion to invalidate stale aggregate caches.',
+        metric: 'Sync lag: 120ms · Healthy'
+      },
+      pr1428: {
+        title: 'PR #1428 · Query Cache Tiering',
+        detail: 'Replaces Redis KEYS scan with O(1) tag invalidation across 4 downstream consumers.',
+        metric: 'Trace Coverage: 100% · Canary Error Rate: 0.00%'
+      },
+      'query-engine': {
+        title: 'Dashboard Query Engine (Downstream)',
+        detail: 'Consumes tiered cache tags; cache hit ratio improved from 90.1% to 94.2%.',
+        metric: 'P99 Latency: 142ms → 88ms'
+      },
+      'csv-worker': {
+        title: 'CSV Export Worker (Downstream)',
+        detail: 'Reads consistent snapshot tags before streaming large workspace exports.',
+        metric: 'Stale reads: 0 · Verified in E2E'
+      },
+      'alert-eval': {
+        title: 'Alert Evaluator & Public SDK (Downstream)',
+        detail: 'Receives sub-second invalidation webhooks for threshold alert re-evaluation.',
+        metric: 'Propagation SLA: 180ms < 500ms'
+      }
+    };
+
+    function selectGraphNode(id) {
+      const node = GRAPH_NODES[id];
+      if (!node) return;
+      document.getElementById('graph-inspector-title').textContent = node.title;
+      document.getElementById('graph-inspector-detail').textContent = node.detail;
+      document.getElementById('graph-inspector-metric').textContent = node.metric;
+      document.querySelectorAll('[data-graph-node]').forEach(el => {
+        const active = el.getAttribute('data-graph-node') === id;
+        el.classList.toggle('border-2', active);
+        el.classList.toggle('border-primary', active);
+        el.classList.toggle('border', !active);
+        el.classList.toggle('border-outline-variant', !active);
+      });
+    }
+
+    renderDiff();
+    renderComments();
+  </script>
+
+
+</body></html>
