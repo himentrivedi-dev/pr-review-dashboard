@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prdash</title>
+<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<meta name="csrf" content="__CSRF__">
+<script type="module" src="/static/js/app.js"></script>
+</head>
+<body x-data="prdash" x-cloak :class="{ boarded: layout === 'board' }">
+
+<header>
+  <div class="bar">
+    <h1><a href="/" class="home" @click.prevent="home()" title="Home: your open PRs, filters cleared"><img class="logo" src="/static/logo.svg" alt=""><span>pr<em>dash</em></span></a></h1>
+    <nav class="seg">
+      <template x-for="(label, k) in SCOPES" :key="k">
+        <button :class="{ on: scope === k }" @click="setScope(k)" x-show="k !== 'team' || cfg.team_view">
+          <span x-text="label"></span><b :class="{ skel: !data }" x-text="data ? scopeCount(k) : ''"></b>
+        </button>
+      </template>
+    </nav>
+    <label class="search" :class="{ active: q }">
+      <svg class="ic"><use href="/static/icons.svg#search"/></svg>
+      <input x-ref="search" x-model.debounce.80ms="q" @keydown.enter="$el.blur()" placeholder="Filter: author:alice updated:<3d ci:failing, or any text" spellcheck="false">
+      <button class="icon-btn" x-show="q" @click="q = ''" title="Clear"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+      <button class="icon-btn" :class="{ on: builderOpen }" @click="builderOpen = !builderOpen" title="Filter builder (ff)"><svg class="ic"><use href="/static/icons.svg#sliders-horizontal"/></svg></button>
+    </label>
+    <div class="actions">
+    <button class="icon-btn lg palette-btn" @click="openPalette()" title="Command palette (Ctrl+K)"><kbd>Ctrl K</kbd></button>
+    <nav class="seg icons">
+      <button :class="{ on: layout === 'board' }" @click="layout = 'board'" title="Board (b)"><svg class="ic"><use href="/static/icons.svg#kanban"/></svg></button>
+      <button :class="{ on: layout === 'table' }" @click="layout = 'table'" title="Table (t)"><svg class="ic"><use href="/static/icons.svg#table-2"/></svg></button>
+    </nav>
+    <button class="icon-btn lg" @click="openStandup()" title="Standup summary (u)"><svg class="ic"><use href="/static/icons.svg#clipboard"/></svg></button>
+    <button class="icon-btn lg" @click="openInsights()" title="Insights: turnaround and flaky checks (s)"><svg class="ic"><use href="/static/icons.svg#chart-column"/></svg></button>
+    <button class="icon-btn lg badge-wrap" @click="openInbox()" title="Inbox (i)">
+      <svg class="ic"><use href="/static/icons.svg#bell"/></svg><b class="badge" x-show="unread" x-text="unread > 99 ? '99+' : unread"></b>
+    </button>
+    <button class="btn ghost sync" @click="sync()" :title="status.error ? 'Last sync failed: ' + status.error : 'Sync now (S)'">
+      <svg class="ic" :class="{ spin: status.syncing, bad: status.error && !status.syncing }"><use :href="'/static/icons.svg#' + (status.error && !status.syncing ? 'triangle-alert' : 'refresh-cw')"/></svg>
+      <span class="small dim" x-text="status.syncing ? 'Syncing' : status.at ? ago(status.at * 1000) : ''"></span>
+    </button>
+    <button class="icon-btn lg" @click="openSettings()" title="Settings (,)"><svg class="ic"><use href="/static/icons.svg#settings"/></svg></button>
+    </div>
+  </div>
+
+  <div class="bar sub">
+    <nav class="chips-row">
+      <template x-for="(f, k) in PRESETS" :key="k">
+        <button class="fchip" :class="{ on: preset === k }" @click="preset = k"><span x-text="f.label"></span><b :class="{ skel: !data }" x-text="data ? count(k) : ''"></b></button>
+      </template>
+      <span class="divider" x-show="saved.length"></span>
+      <template x-for="s in saved" :key="s.name">
+        <span class="fchip saved" :class="{ on: q === s.q }">
+          <button @click="q = q === s.q ? '' : s.q" :title="s.q"><svg class="ic"><use href="/static/icons.svg#bookmark"/></svg><span x-text="s.name"></span></button>
+          <button class="x" @click="dropFilter(s.name)" title="Delete saved filter"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+        </span>
+      </template>
+      <button class="fchip ghost" x-show="q && naming === null && !saved.some(s => s.q === q)" @click="naming = ''; $nextTick(() => $refs.naming.focus())">
+        <svg class="ic"><use href="/static/icons.svg#plus"/></svg>Save filter
+      </button>
+      <input class="naming" x-ref="naming" x-show="naming !== null" x-model="naming" placeholder="Filter name, Enter to save"
+        @keydown.enter="saveFilter(naming)" @keydown.escape.stop="naming = null" @blur="naming = null">
+    </nav>
+    <button class="fchip toggle-chip" :class="{ on: showHidden }" @click="showHidden = !showHidden" title="Show PRs you hid or snoozed (fh)">
+      <svg class="ic"><use href="/static/icons.svg#eye-off"/></svg>Hidden &amp; snoozed</button>
+    <button class="fchip toggle-chip" :class="{ on: heat }" @click="heat = !heat" title="Color open PRs by how long they've been open, oldest first in each column (ga)">
+      <svg class="ic"><use href="/static/icons.svg#thermometer"/></svg>Age</button>
+    <span class="heat-legend" x-show="heat" title="Days since each PR opened: green when new, amber around a week, red around a month, tinted red by 6 months">new<i></i>1w<i></i>1mo<i></i>6mo+</span>
+    <span class="grow"></span>
+    <span class="dim small" x-show="data && q" x-text="list.length + ' match'"></span>
+    <button class="hint" @click="panel = 'help'"><svg class="ic"><use href="/static/icons.svg#keyboard"/></svg> Shortcuts <kbd>?</kbd></button>
+  </div>
+
+  <!-- filter builder: every control just edits the query text -->
+  <div class="builder" x-show="builderOpen" x-transition.opacity>
+    <template x-for="[key, label, opts] in BUILDER" :key="key">
+      <label class="bfield">
+        <span x-text="label"></span>
+        <template x-if="opts === 'people' || opts === 'repos'">
+          <input :list="'dl-' + opts" :value="term(key)" @change="setTerm(key, $event.target.value.trim())" placeholder="Any">
+        </template>
+        <template x-if="Array.isArray(opts)">
+          <select @change="setTerm(key, $event.target.value)">
+            <option value="">Any</option>
+            <template x-for="[v, l] in opts" :key="v"><option :value="v" x-text="l" :selected="term(key) === v"></option></template>
+          </select>
+        </template>
+      </label>
+    </template>
+    <datalist id="dl-people"><template x-for="u in people" :key="u"><option :value="u"></option></template></datalist>
+    <datalist id="dl-repos"><template x-for="r in repos" :key="r"><option :value="r"></option></template></datalist>
+    <div class="bfoot dim small">Tip: commas mean OR (<code>author:alice,bob</code>), a leading <code>-</code> excludes. <a href="#" @click.prevent="panel = 'help'">Full syntax</a></div>
+  </div>
+</header>
+
+<main x-effect="paint(), sel, focus, pickedUrls, board, list, layout">
+  <section class="board" x-show="!data && layout === 'board'">
+    <template x-for="i in 4" :key="i">
+      <div class="col"><div class="col-h skel-h"></div><div class="card skel"></div><div class="card skel"></div><div class="card skel short"></div></div>
+    </template>
+  </section>
+  <div class="tbl-wrap" x-show="!data && layout === 'table'">
+    <template x-for="i in 8" :key="i"><div class="skel row-skel"></div></template>
+  </div>
+  <div class="banner" x-show="status.error"><svg class="ic"><use href="/static/icons.svg#triangle-alert"/></svg><span x-text="'Last sync failed: ' + status.error"></span></div>
+
+  <section class="board" x-show="data && layout === 'board'">
+    <template x-for="col in board" :key="col.key">
+      <div class="col" :class="'s-' + col.key">
+        <div class="col-h" :title="col.hint"><i class="sdot"></i><span x-text="col.label"></span><b x-text="col.total"></b></div>
+        <div class="col-body" x-effect="fillCol($el, col.key)" @click="listClick($event)"></div>
+        <button class="col-more" x-show="col.total > col.prs.length" @click="more = { ...more, [col.key]: true }" x-text="'Show ' + (col.total - col.prs.length) + ' more'"></button>
+        <div class="col-empty" x-show="!col.total">Nothing here</div>
+      </div>
+    </template>
+  </section>
+
+  <div class="tbl-wrap" x-show="data && layout === 'table'">
+    <table class="tbl">
+      <thead><tr>
+        <th class="pickcol"><button class="pick" @click="pickedUrls.length ? clearPicked() : pickAll()" title="Select all (X)"><svg class="ic"><use :href="'/static/icons.svg#' + (pickedUrls.length ? 'square-check' : 'list')"/></svg></button></th>
+        <template x-for="(c, k) in COLUMNS" :key="k">
+          <th @click="sortBy(k)" :class="sort === k ? (dir > 0 ? 'asc' : 'desc') : ''" x-text="c[0]"></th>
+        </template>
+        <th></th>
+      </tr></thead>
+      <tbody x-effect="fillTable($el)" @click="listClick($event)"></tbody>
+    </table>
+  </div>
+  <div class="empty" x-show="data && !list.length">
+    <svg class="ic big"><use href="/static/icons.svg#check"/></svg>
+    <p x-text="q ? 'Nothing matches this filter.' : 'Nothing here. Nice.'"></p>
+    <button class="btn" x-show="q" @click="q = ''">Clear filter</button>
+  </div>
+</main>
+
+<div class="batchbar" x-show="pickedUrls.length" x-transition>
+  <b x-text="pickedUrls.length + ' selected'"></b>
+  <button class="btn" @click="batch('rebase')" :disabled="!!busy.batch">Rebase</button>
+  <button class="btn" @click="batch('review')" :disabled="!!busy.batch"><svg class="ic"><use href="/static/icons.svg#sparkles"/></svg><span x-text="cfg.ai_name + ' review'"></span></button>
+  <button class="btn go" :class="{ armed: armed === 'batchapprove' }" @click="batch('approve')" :disabled="!!busy.batch" x-text="armed === 'batchapprove' ? 'Click to confirm' : 'Approve'"></button>
+  <button class="btn" @click="batch('rerun')" :disabled="!!busy.batch">Re-run CI</button>
+  <i class="sep"></i>
+  <span class="joined"><span class="btn lbl">Snooze</span><button class="btn" @click="batchLocal({ snooze: new Date(Date.now() + 864e5).toISOString().slice(0, 10) })">1d</button><button class="btn" @click="batchLocal({ snooze: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10) })">1w</button></span>
+  <button class="btn" x-show="tagging === null" @click="tagging = ''; $nextTick(() => $refs.tagging.focus())">Tag</button>
+  <input class="naming" x-ref="tagging" x-show="tagging !== null" x-model="tagging" list="dl-tags" placeholder="tag, Enter" @keydown.enter="batchTag(tagging)" @input="!$event.inputType || $event.inputType === 'insertReplacementText' ? batchTag($event.target.value) : null" @keydown.escape.stop="tagging = null" @blur="tagging = null">
+  <datalist id="dl-tags"><template x-for="t in allTags" :key="t"><option :value="t"></option></template></datalist>
+  <button class="btn" @click="batchLocal({ posted: new Date().toISOString() })">Mark posted</button>
+  <button class="btn" @click="batchLocal({ hidden: true })">Hide</button>
+  <i class="sep"></i>
+  <button class="icon-btn" @click="clearPicked()" title="Clear selection (esc)"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+</div>
+
+<div class="scrim" x-show="cur || ['inbox', 'settings', 'standup', 'help', 'insights'].includes(panel)" x-transition.opacity @click="sel = null; panel = null"></div>
+<aside class="drawer" x-ref="drawer" x-show="cur && !panel" x-transition:enter-start="off" x-transition:leave-end="off">
+  <template x-if="pane">
+    <div>
+      <div class="d-head">
+        <span class="pill" :class="'s-' + pane.status"><i class="sdot"></i><span x-text="statusLabel(pane.status)"></span></span>
+        <a class="mono small nowrap" :href="pane.url" target="_blank" :title="pane.owner + '/' + pane.repo"><span x-text="pane.repo + '#' + pane.number"></span><svg class="ic"><use href="/static/icons.svg#external-link"/></svg></a>
+        <span class="grow"></span>
+        <span class="dim small nowrap" x-show="order.some(p => p.url === sel)" x-text="(order.findIndex(p => p.url === sel) + 1) + ' of ' + order.length"></span>
+        <button class="icon-btn" @click="move(-1)" title="Previous (k)"><svg class="ic"><use href="/static/icons.svg#chevron-left"/></svg></button>
+        <button class="icon-btn" @click="move(1)" title="Next (j)"><svg class="ic"><use href="/static/icons.svg#chevron-right"/></svg></button>
+        <button class="close" @click="sel = null" title="Close (esc)"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+      </div>
+      <h2 x-text="pane.title"></h2>
+      <div class="chips">
+        <template x-for="k in pane.jira" :key="k">
+          <a class="chip jira" :class="'jc-' + (jira(k)?.category || '')" :href="jiraHref(k)" target="_blank"><span x-text="k"></span><span class="jstat" x-show="jira(k)" x-text="jira(k)?.status + (jira(k)?.assignee ? ' · ' + jira(k).assignee : '')"></span></a>
+        </template>
+        <template x-for="l in pane.labels" :key="l"><span class="chip" x-text="l"></span></template>
+        <template x-for="f in flags(pane, true)" :key="f[0]"><span class="chip flag" :class="f[1]"><svg class="ic" x-show="f[2]"><use :href="'/static/icons.svg#' + f[2]"/></svg><span x-text="f[3]"></span></span></template>
+      </div>
+      <div class="stack" x-show="stack(pane).length">
+        <svg class="ic"><use href="/static/icons.svg#layers"/></svg><span class="dim small">Stack</span>
+        <template x-for="(s, i) in stack(pane)" :key="s.url">
+          <span class="stack-step"><svg class="ic dim" x-show="i"><use href="/static/icons.svg#chevron-right"/></svg>
+            <button class="chip" :class="{ on: s.url === pane.url }" @click="sel = s.url" :title="s.title + ' (' + statusLabel(s.status) + ')'"><i class="sdot" :class="'s-' + s.status"></i><span x-text="'#' + s.number"></span></button></span>
+        </template>
+      </div>
+      <div class="nudge" x-show="rerequest(pane)">
+        <span x-text="rerequest(pane)?.why"></span>
+        <button class="btn sm" @click="act('rerequest', pane, { arg: rerequest(pane).who.join(',') })" :disabled="isBusy('rerequest', pane)">
+          <svg class="ic"><use href="/static/icons.svg#user-plus"/></svg><span x-text="'Re-request review from ' + (rerequest(pane)?.who || []).join(', ')"></span></button>
+      </div>
+      <div class="nudge" x-show="L(pane).request_when_green && !pane.merged">
+        <span x-text="greenText(pane)"></span>
+        <button class="btn sm" @click="setLocal(pane, 'request_when_green', null)">Cancel</button>
+      </div>
+
+      <div class="nudge" x-show="sinceReview(pane)">
+        <span>New commits since your last review</span>
+        <a class="btn sm" x-show="sinceReview(pane)" :href="sinceHref(pane)" target="_blank" title="Only the commits since your last review"><svg class="ic"><use href="/static/icons.svg#git-commit-horizontal"/></svg>View changes</a>
+        <button class="btn sm" x-show="sinceReview(pane)" @click="act('review', pane, { arg: 'since' })" :disabled="review(pane).status === 'running'" :title="cfg.ai_name + ' reviews only those changes and checks whether your earlier comments were addressed'"><svg class="ic"><use href="/static/icons.svg#sparkles"/></svg>Review them</button>
+      </div>
+      <div class="quick">
+        <button class="btn primary" x-show="cfg.ai_terminal" @click="act('agent', pane)" title="c"><svg class="ic"><use href="/static/icons.svg#sparkles"/></svg><span x-text="'Open in ' + cfg.ai_name"></span></button>
+        <button class="btn" @click="act('review', pane)" :disabled="review(pane).status === 'running'" title="C"><svg class="ic" :class="{ thinking: review(pane).status === 'running' }"><use href="/static/icons.svg#sparkles"/></svg><span x-text="review(pane).status === 'running' ? 'Reviewing…' : (review(pane).status ? 'Re-run ' : '') + cfg.ai_name + ' review'"></span></button>
+        <button class="btn" @click="announce(pane)" x-show="!pane.merged" title="p"><svg class="ic"><use :href="'/static/icons.svg#' + (cfg.slack ? 'send' : 'hash')"/></svg><span x-text="cfg.slack ? 'Post to ' + (cfg.slack_channel || 'Slack') : 'Copy Slack post'"></span></button>
+        <button class="btn" x-show="!pane.merged && pane.state === 'OPEN'" :class="{ on: picker?.url === pane.url }" @click="picker?.url === pane.url ? (picker = null) : openPicker(pane)" title="q"><svg class="ic"><use href="/static/icons.svg#user-plus"/></svg>Request review</button>
+        <a class="btn" :href="pane.url + '/files'" target="_blank"><svg class="ic"><use href="/static/icons.svg#file-diff"/></svg>Files</a>
+      </div>
+
+      <template x-if="picker && picker.url === pane.url">
+        <section class="picker">
+          <h4><svg class="ic"><use href="/static/icons.svg#user-plus"/></svg> Request review
+            <span x-show="cfg.team_view" title="Open, ready PRs in this org currently waiting on each person or team">open requests</span></h4>
+          <input id="picker-q" class="full" x-model="picker.q" placeholder="Search people and teams" spellcheck="false" @keydown.escape.stop="picker = null">
+          <ul class="pick-list">
+            <template x-for="it in pickerList(pane)" :key="it.kind + it.name">
+              <li><label class="toggle" :title="it.asked ? 'Already requested' : ''"><input type="checkbox" :checked="isPicked(it)" :disabled="it.asked" @change="picker[it.kind][it.name] = $event.target.checked">
+                <svg class="ic" x-show="it.kind === 'teams'"><use href="/static/icons.svg#layers"/></svg><img class="av sm" x-show="it.kind === 'users'" :src="avatar(it.name)" alt="" onerror="this.style.visibility='hidden'"><span x-text="it.name"></span></label>
+                <span class="load" x-show="cfg.team_view" :title="it.load + ' open, ready PR' + (it.load === 1 ? '' : 's') + ' in ' + pane.owner + ' waiting on ' + it.name" x-text="it.load"></span></li>
+            </template>
+          </ul>
+          <div class="dim small" x-show="detail.url !== pane.url || !detail.request && !detail.request_error">Loading teams…</div>
+          <div class="dim small" x-show="detail.url === pane.url && detail.request && !pickerList(pane).length">Nobody matches.</div>
+          <div class="err small" x-show="detail.url === pane.url && detail.request_error" x-text="detail.request_error"></div>
+          <div class="row tight">
+            <label class="toggle" x-show="pane.ci !== 'SUCCESS'" title="Waits for CI to pass, even across pushes. If it fails, nothing is requested and the inbox says so."><input type="checkbox" :checked="picker.green ?? true" @change="picker.green = $event.target.checked"><span>When CI is green</span></label>
+            <label class="toggle" x-show="cfg.slack && !L(pane).posted"><input type="checkbox" :checked="pickerSlack()" @change="picker.slack = $event.target.checked"><span x-text="'Post to ' + (cfg.slack_channel || 'Slack')"></span></label>
+            <span class="grow"></span>
+            <button class="btn primary" @click="requestReview(pane)" :disabled="isBusy('request', pane)" x-text="requestLabel(pane)"></button>
+          </div>
+        </section>
+      </template>
+
+      <template x-for="c in convoDesc()" :key="c.url">
+        <section>
+          <h4><svg class="ic"><use href="/static/icons.svg#file-text"/></svg> Description</h4>
+          <div class="fold desc" x-data="{ open: false, long: false }" x-init="$nextTick(() => long = $refs.b.scrollHeight > $refs.b.clientHeight + 8)">
+                    <div class="md" x-ref="b" :class="{ clamp: !open, fade: long && !open }" x-html="md(c.text.replace(/^#+\s*description\s*\n/i, ''))"></div>
+                    <button class="more-link" x-show="long" @click="open = !open" x-text="open ? 'Show less' : 'Show more'"></button>
+                  </div>
+        </section>
+      </template>
+
+      <section x-show="review(pane).status">
+        <h4><svg class="ic"><use href="/static/icons.svg#sparkles"/></svg> <span x-text="cfg.ai_name + ' review'"></span> <span x-text="review(pane).finished ? ago(review(pane).finished * 1000) + ' ago' : review(pane).status === 'running' ? 'running, usually under a minute' : ''"></span></h4>
+        <pre class="review-out" :class="{ err: review(pane).status === 'error' }" x-text="review(pane).output || 'Reading the diff…'"></pre>
+        <template x-for="c in L(pane).proposed?.comments || []" :key="pane.url + c.id">
+          <div class="reply proposed" x-data="{ body: c.body }">
+            <div class="cthread-h"><a :href="pane.url.replace(/\/pull\/\d+$/, '') + '/blob/' + L(pane).proposed?.commit + '/' + c.path + '#L' + c.line" target="_blank" x-text="c.path + ':' + c.line"></a>
+              <span class="dim small">suggested comment</span></div>
+            <textarea rows="2" x-model="body" aria-label="Suggested comment"></textarea>
+            <div class="acts">
+              <button class="btn sm" @click="act('proposed_drop', pane, { arg: c.id })" :disabled="isBusy('proposed_drop', pane)">Decline</button>
+              <button class="btn sm primary" @click="act('proposed_send', pane, { arg: c.id, body })" :disabled="!body.trim() || isBusy('proposed_send', pane)" title="Posts it on that line as you">Send</button>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section>
+        <h4 title="] and [ step through unresolved threads, r replies, R resolves"><svg class="ic"><use href="/static/icons.svg#message-square"/></svg> Conversation
+          <span x-show="convoCount()" x-text="convoCount()"></span>
+          <span class="amber" x-show="openThreads()" x-text="openThreads() + ' unresolved'"></span>
+          <button class="btn sm" x-show="canFix(pane)" @click="act('fix', pane)" :title="'Opens ' + cfg.ai_name + ' in a worktree with the unresolved feedback loaded. It asks before changing files and never pushes.'">
+            <svg class="ic"><use href="/static/icons.svg#sparkles"/></svg><span x-text="'Fix with ' + cfg.ai_name"></span></button>
+          <a :href="pane.url" target="_blank">open on GitHub</a></h4>
+        <ol class="convo" x-show="convoCount()">
+          <template x-for="g in convo()" :key="g.key">
+            <li>
+              <template x-if="g.type === 'more'">
+                <button class="convo-more" @click="convoAll = true"><span x-text="'Show ' + g.n + ' earlier'"></span></button>
+              </template>
+              <template x-if="g.type === 'item'">
+                <div class="ce">
+                  <img class="av" :class="'v-' + g.c.what.replace(' ', '-')" :src="avatar(g.c.who)" alt="" onerror="this.style.visibility='hidden'">
+                  <div>
+                    <div class="ce-head"><b x-text="g.c.who"></b><span :class="'v-' + g.c.what.replace(' ', '-')" x-text="g.c.what"></span>
+                      <a class="t" :href="g.c.url" target="_blank" :title="new Date(g.c.at).toLocaleString()" x-text="ago(g.c.at)"></a></div>
+                    <template x-if="g.c.text"><div class="fold" x-data="{ open: false, long: false }" x-init="$nextTick(() => long = $refs.b.scrollHeight > $refs.b.clientHeight + 8)">
+                    <div class="md" x-ref="b" :class="{ clamp: !open, fade: long && !open }" x-html="md(g.c.text)"></div>
+                    <button class="more-link" x-show="long" @click="open = !open" x-text="open ? 'Show less' : 'Show more'"></button>
+                  </div></template>
+                  </div>
+                </div>
+              </template>
+              <template x-if="g.type === 'thread'">
+                <div class="ce" x-data="{ show: !g.t.resolved }">
+                  <span class="node" :class="{ done: g.t.resolved }"><svg class="ic"><use :href="'/static/icons.svg#' + (g.t.resolved ? 'circle-check' : 'code')"/></svg></span>
+                  <div class="cthread" :id="'t-' + g.t.id" :class="{ resolved: g.t.resolved, on: tsel === g.t.id }">
+                    <div class="cthread-h">
+                      <a :href="g.t.url" target="_blank" x-text="g.t.path + (g.t.line ? ':' + g.t.line : '')"></a>
+                      <span class="tagline" x-show="g.t.outdated" title="The code this comment was on has changed since">outdated</span>
+                      <button class="more-link" x-show="g.t.resolved" @click="show = !show" x-text="show ? 'Hide' : 'Resolved · show'"></button>
+                    </div>
+                    <template x-if="show">
+                      <div>
+                        <template x-for="c in g.t.comments" :key="c.url">
+                          <div class="ce">
+                            <img class="av" :src="avatar(c.who)" alt="" onerror="this.style.visibility='hidden'">
+                            <div>
+                              <div class="ce-head"><b x-text="c.who"></b>
+                                <a class="t" :href="c.url" target="_blank" :title="new Date(c.at).toLocaleString()" x-text="ago(c.at)"></a></div>
+                              <template x-if="c.text"><div class="fold" x-data="{ open: false, long: false }" x-init="$nextTick(() => long = $refs.b.scrollHeight > $refs.b.clientHeight + 8)">
+                    <div class="md" x-ref="b" :class="{ clamp: !open, fade: long && !open }" x-html="md(c.text)"></div>
+                    <button class="more-link" x-show="long" @click="open = !open" x-text="open ? 'Show less' : 'Show more'"></button>
+                  </div></template>
+                            </div>
+                          </div>
+                        </template>
+                        <div class="thread-acts" x-show="!pane.merged">
+                          <template x-if="replyFor !== g.t.id">
+                            <div class="row tight">
+                              <button class="btn sm ghost" @click="startReply(g.t)"><svg class="ic"><use href="/static/icons.svg#reply"/></svg>Reply</button>
+                              <button class="btn sm ghost" @click="act(g.t.resolved ? 'thread_unresolve' : 'thread_resolve', pane, { arg: g.t.id })"
+                                :disabled="isBusy('thread_resolve', pane) || isBusy('thread_unresolve', pane)" x-text="g.t.resolved ? 'Unresolve' : 'Resolve'"></button>
+                            </div>
+                          </template>
+                          <template x-if="replyFor === g.t.id">
+                            <div class="reply inline">
+                              <textarea :id="'reply-' + g.t.id" rows="2" @input="mentionInput" @keydown="mentionKey" @blur="mention = null" x-model="replyBody" aria-label="Reply" placeholder="Reply (Ctrl Enter to send, Esc to cancel)"
+                                @keydown.ctrl.enter="replyBody && act('thread_reply', pane, { arg: g.t.id, body: replyBody })"
+                                @keydown.meta.enter="replyBody && act('thread_reply', pane, { arg: g.t.id, body: replyBody })" @keydown.escape.stop="replyFor = null"></textarea>
+                              <div class="acts">
+                                <button class="btn sm" @click="replyFor = null">Cancel</button>
+                                <button class="btn sm primary" @click="act('thread_reply', pane, { arg: g.t.id, body: replyBody })" :disabled="!replyBody || isBusy('thread_reply', pane)">Reply</button>
+                              </div>
+                            </div>
+                          </template>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </li>
+          </template>
+        </ol>
+        <div class="dim small" x-show="detail.conversation && !convoCount()">No comments yet.</div>
+        <div class="dim small" x-show="!detail.conversation && !detail.conversation_error">Loading…</div>
+        <div class="err small" x-show="detail.conversation_error" x-text="detail.conversation_error"></div>
+        <div class="reply" x-show="!pane.merged">
+          <textarea rows="2" x-ref="composer" @input="mentionInput" @keydown="mentionKey" @blur="mention = null" x-model="cbody" aria-label="Comment" placeholder="Leave a comment (m or r to jump here, @ to mention, Ctrl Enter to send)" @keydown.ctrl.enter="cbody && act('comment', pane)" @keydown.meta.enter="cbody && act('comment', pane)"></textarea>
+          <div class="acts">
+            <template x-if="pane.author !== data?.me"><button class="btn" @click="act('request_changes', pane)" :disabled="isBusy('request_changes', pane)">Request changes</button></template>
+            <template x-if="pane.author !== data?.me"><button class="btn go" :class="{ armed: armed === 'approve' + pane.url }" @click="act('approve', pane)" :disabled="isBusy('approve', pane)"><svg class="ic"><use href="/static/icons.svg#check"/></svg><span x-text="armed === 'approve' + pane.url ? 'Click to confirm' : 'Approve'"></span></button></template>
+            <button class="btn primary" title="Ctrl Enter" @click="act('comment', pane)" :disabled="!cbody || isBusy('comment', pane)">Comment</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h4><svg class="ic"><use href="/static/icons.svg#folder-git-2"/></svg> On this machine</h4>
+        <template x-if="detail.git">
+          <div>
+            <dl class="kv">
+              <dt>Clone</dt><dd><template x-if="detail.git.clone"><span><code x-text="detail.git.clone"></code> on <code x-text="detail.git.branch"></code><span class="warn" x-show="detail.git.dirty"> · uncommitted changes</span></span></template>
+                <span class="dim" x-show="!detail.git.clone">not found in your clone folders</span></dd>
+              <dt>Worktree</dt><dd><code x-show="detail.git.worktree" x-text="detail.git.worktree"></code><span class="dim" x-show="!detail.git.worktree">none</span></dd>
+            </dl>
+            <div class="acts">
+              <button class="btn" x-show="!detail.git.clone" @click="act('clone', pane)" :disabled="isBusy('clone', pane)"><svg class="ic"><use href="/static/icons.svg#download"/></svg>Clone repo</button>
+              <button class="btn" x-show="detail.git.clone && !detail.git.worktree" @click="act('worktree', pane)" :disabled="isBusy('worktree', pane)"><svg class="ic"><use href="/static/icons.svg#git-branch"/></svg>Create worktree</button>
+              <button class="btn" x-show="detail.git.clone && !detail.git.on_pr" @click="act('checkout', pane)" :disabled="isBusy('checkout', pane)" :title="detail.git.dirty ? 'Your clone has uncommitted changes; gh will refuse if they conflict' : ''">Check out in clone</button>
+              <button class="btn" x-show="detail.git.clone || detail.git.worktree" @click="act('editor', pane)"><svg class="ic"><use href="/static/icons.svg#code"/></svg>Editor</button>
+              <button class="btn" x-show="detail.git.clone || detail.git.worktree" @click="act('terminal', pane)"><svg class="ic"><use href="/static/icons.svg#terminal"/></svg>Terminal</button>
+              <button class="btn danger" x-show="detail.git.worktree" @click="act('worktree_remove', pane)">Remove worktree</button>
+            </div>
+          </div>
+        </template>
+        <div class="dim small" x-show="!detail.git && !detail.git_error">Loading…</div>
+        <div class="err small" x-show="detail.git_error" x-text="detail.git_error"></div>
+      </section>
+
+      <section>
+        <h4><svg class="ic"><use href="/static/icons.svg#circle-play"/></svg> Checks
+          <span x-show="detail.checks" x-text="detail.checks ? detail.checks.filter(c => c.state === 'SUCCESS').length + '/' + detail.checks.length + ' passing' : ''"></span></h4>
+        <ul class="checks">
+          <template x-for="c in (detail.checks || []).slice(0, 40)" :key="c.name + c.url">
+            <li><i class="dot" :class="{ SUCCESS: 'SUCCESS', FAILURE: 'FAILURE', ERROR: 'FAILURE', TIMED_OUT: 'FAILURE', CANCELLED: 'FAILURE' }[c.state] || (['SKIPPED', 'NEUTRAL'].includes(c.state) ? '' : 'PENDING')"></i>
+              <a :href="c.url" target="_blank" x-text="c.name"></a>
+              <span class="chip flag amber" x-show="c.flakes" :title="'Failed, then passed on a re-run of the same commit, ' + c.flakes + (c.flakes > 1 ? ' times' : ' time') + ' in 30 days'" x-text="'flaky ×' + c.flakes"></span>
+              <span class="dim small" x-text="c.state.toLowerCase().replace('_', ' ')"></span></li>
+          </template>
+        </ul>
+        <div class="dim small" x-show="detail.checks && !detail.checks.length">No checks on the latest commit.</div>
+        <div class="dim small" x-show="!detail.checks && !detail.checks_error">Loading…</div>
+        <div class="err small" x-show="detail.checks_error" x-text="detail.checks_error"></div>
+        <div class="retry" x-show="L(pane).retry">
+          <svg class="ic spin-slow"><use href="/static/icons.svg#refresh-cw"/></svg>
+          <span x-text="'Retrying until green: ' + (L(pane).retry?.attempts || 0) + ' of ' + (L(pane).retry?.max || 0) + ' re-runs' + (L(pane).retry?.auto ? ' (known flaky)' : '')"></span>
+          <span class="grow"></span><button class="btn sm" @click="act('retry_stop', pane)">Stop</button>
+        </div>
+        <div class="acts" x-show="!pane.merged && (detail.checks || []).some(c => c.run && c.state !== 'SUCCESS')">
+          <button class="btn" x-show="(detail.checks || []).some(c => c.run && ['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ERROR', 'STARTUP_FAILURE'].includes(c.state))" @click="act('rerun', pane)" :disabled="isBusy('rerun', pane)">
+            <svg class="ic"><use href="/static/icons.svg#refresh-cw"/></svg>Re-run failed jobs</button>
+          <button class="btn" x-show="!L(pane).retry" @click="act('retry', pane)" :disabled="isBusy('retry', pane)"
+            :title="'Re-runs failed GitHub Actions jobs each time they fail, up to ' + (cfg.retry_max || 3) + ' times, until CI passes. Stops on new commits.'">
+            <svg class="ic"><use href="/static/icons.svg#repeat"/></svg>Retry until green</button>
+        </div>
+      </section>
+
+      <section x-show="cfg.slack">
+        <h4><svg class="ic"><use href="/static/icons.svg#hash"/></svg> Slack
+          <a x-show="detail.slack?.link" :href="detail.slack?.link" target="_blank">open thread</a></h4>
+        <template x-if="detail.slack">
+          <div>
+            <div class="chips" x-show="detail.slack.reactions.length"><template x-for="r in detail.slack.reactions" :key="r.name"><span class="chip" x-text="':' + r.name + ': ' + r.count"></span></template></div>
+            <ul class="thread"><template x-for="m in detail.slack.replies" :key="m.ts"><li><b x-text="m.who"></b> <span class="dim small" x-text="ago(m.ts * 1000)"></span><p x-text="m.text"></p></li></template></ul>
+            <div class="dim small" x-show="!detail.slack.replies.length">No replies yet.</div>
+          </div>
+        </template>
+        <div class="dim small" x-show="detail.slack === null">Not announced yet.</div>
+        <div class="err small" x-show="detail.slack_error" x-text="detail.slack_error"></div>
+      </section>
+
+      <section>
+        <h4>GitHub</h4>
+        <dl class="kv">
+          <dt>Author</dt><dd class="author"><img class="av sm" :src="avatar(pane.author)" onerror="this.style.visibility='hidden'"><span x-text="pane.author"></span></dd>
+          <dt>Branch</dt><dd><code x-text="pane.branch"></code> → <code x-text="pane.base"></code></dd>
+          <dt>Mergeable</dt><dd x-text="(pane.mergeable || '').toLowerCase()"></dd>
+          <dt>Size</dt><dd><span class="size"><span class="a" x-text="'+' + pane.adds"></span> <span class="d" x-text="'−' + pane.dels"></span></span> · <span x-text="pane.files + ' files · ' + pane.comments + ' comments'"></span></dd>
+          <dt>Opened</dt><dd x-text="ago(pane.created) + ' ago · updated ' + ago(pane.updated) + ' ago'"></dd>
+          <dt x-show="pane.merged">Merged</dt><dd x-show="pane.merged" x-text="ago(pane.merged || pane.updated) + ' ago by ' + pane.merged_by"></dd>
+          <dt>Reviewers</dt>
+          <dd class="chips">
+            <template x-for="r in pane.reviewers" :key="r.who"><button class="chip" :class="'rv-' + r.state" @click="setTerm('reviewer', r.who); sel = null" :title="'Filter by reviewer ' + r.who" x-text="r.who + ' · ' + r.state.toLowerCase().replace('_', ' ')"></button></template>
+            <span class="dim" x-show="!pane.reviewers.length">none</span>
+          </dd>
+        </dl>
+      </section>
+
+      <section>
+        <h4>Your notes <span>only on this machine</span></h4>
+        <div class="row">
+          <label>Priority
+            <select @change="setLocal(pane, 'prio', +$event.target.value)">
+              <template x-for="(n, i) in ['none', 'low', 'medium', 'high']" :key="i"><option :value="i" x-text="n" :selected="(L(pane).prio || 0) === i"></option></template>
+            </select>
+          </label>
+          <label class="toggle"><input type="checkbox" :checked="!!L(pane).posted" @change="setLocal(pane, 'posted', $event.target.checked ? new Date().toISOString() : null)"><span>Announced</span></label>
+          <label class="toggle"><input type="checkbox" :checked="!!L(pane).hidden" @change="setLocal(pane, 'hidden', $event.target.checked || null)"><span>Hide</span></label>
+          <label class="toggle" x-show="pane.author !== data?.me" title="Get its CI, review, comment, and merge updates in your inbox, like your own PRs"><input type="checkbox" :checked="!!L(pane).following" @change="setLocal(pane, 'following', $event.target.checked || null)"><span>Follow</span></label>
+          <label class="toggle" title="No inbox items or notifications for this PR"><input type="checkbox" :checked="!!L(pane).muted" @change="setLocal(pane, 'muted', $event.target.checked || null)"><span>Mute</span></label>
+        </div>
+        <div class="row tight">
+          <label class="grow-label"><svg class="ic"><use href="/static/icons.svg#hourglass"/></svg><input placeholder="Waiting on… (a teammate, QA, deploy)" :value="L(pane).waiting || ''" @change="setLocal(pane, 'waiting', $event.target.value.trim() || null)"></label>
+        </div>
+        <div class="row tight">
+          <span class="dim small">Snooze</span>
+          <button class="btn sm" @click="snooze(pane, 1)">1 day</button><button class="btn sm" @click="snooze(pane, 3)">3 days</button><button class="btn sm" @click="snooze(pane, 7)">1 week</button>
+          <input type="date" class="sm" :value="L(pane).snooze || ''" @change="setLocal(pane, 'snooze', $event.target.value || null)">
+          <button class="btn sm" x-show="L(pane).snooze" @click="snooze(pane, 0)">Wake</button>
+        </div>
+        <div class="row tight tag-edit">
+          <template x-for="t in tags(pane)" :key="t">
+            <span class="chip tag" :style="tagStyle(t)"><span x-text="t"></span><button @click="setTags(pane, tags(pane).filter(x => x !== t))" :title="'Remove ' + t"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button></span>
+          </template>
+          <input list="dl-tags" placeholder="Add tag…" @change="tagInput(pane, $event)" @input="tagInput(pane, $event)">
+        </div>
+        <textarea class="full" rows="3" placeholder="Note to self" :value="L(pane).note || ''" @change="setLocal(pane, 'note', $event.target.value.trim() || null)"></textarea>
+      </section>
+
+      <section x-show="!pane.merged">
+        <h4>Manage</h4>
+        <div class="nudge" x-show="pane.blocker">
+          <span x-text="'Can\'t merge yet: ' + pane.blocker"></span>
+          <button class="btn sm" x-show="pane.merge_state === 'BEHIND'" @click="act('rebase', pane)" :disabled="isBusy('rebase', pane)" x-text="'Rebase on ' + pane.base"></button>
+          <button class="btn sm" x-show="pane.blocker === 'Needs approval'" @click="openPicker(pane)">Request review</button>
+          <a class="btn sm" x-show="pane.blocker && pane.merge_state !== 'BEHIND' && pane.blocker !== 'Needs approval'" :href="pane.url + (pane.blocker === 'Required checks' ? '/checks' : '')" target="_blank"
+             x-text="pane.blocker === 'Required checks' ? 'Checks on GitHub' : 'Branch rules on GitHub'"></a>
+        </div>
+        <div class="acts">
+          <button class="btn" @click="act('rebase', pane)" :disabled="isBusy('rebase', pane)" x-text="'Rebase on ' + pane.base"></button>
+          <button class="btn" @click="act(pane.draft ? 'ready' : 'draft', pane)" x-text="pane.draft ? 'Mark ready' : 'Back to draft'"></button>
+        </div>
+        <div class="acts danger-zone">
+          <button class="btn go solid" :class="{ armed: armed === 'merge' + pane.url }" @click="act('merge', pane)" :disabled="isBusy('merge', pane)">
+            <svg class="ic"><use href="/static/icons.svg#git-merge"/></svg><span x-text="armed === 'merge' + pane.url ? 'Click again to merge' : 'Merge (' + cfg.merge_method + ')'"></span></button>
+          <button class="btn go" x-show="pane.can_automerge && !pane.auto_merge" :class="{ armed: armed === 'automerge' + pane.url }" @click="act('automerge', pane)" :disabled="isBusy('automerge', pane)"
+            :title="'GitHub merges it (' + cfg.merge_method + ') once approvals and required checks pass'"><svg class="ic"><use href="/static/icons.svg#git-merge"/></svg><span x-text="armed === 'automerge' + pane.url ? 'Click again to turn on' : 'Merge when ready'"></span></button>
+          <span class="dim small" x-show="pane.auto_merge" x-text="'Auto-merge on (' + pane.auto_merge?.method + ')'"></span>
+          <button class="btn sm" x-show="pane.auto_merge && pane.can_automerge_off" @click="act('automerge_off', pane)" :disabled="isBusy('automerge_off', pane)">Cancel</button>
+          <button class="btn danger" :class="{ armed: armed === 'close' + pane.url }" @click="act('close', pane)" x-text="armed === 'close' + pane.url ? 'Click again to close' : 'Close PR'"></button>
+        </div>
+      </section>
+    </div>
+  </template>
+</aside>
+
+<aside class="drawer" x-show="panel === 'inbox'" x-transition:enter-start="off" x-transition:leave-end="off">
+  <div class="d-head">
+    <h3>Inbox</h3><span class="grow"></span>
+    <button class="btn sm" x-show="'Notification' in window && cfg.notify_browser && Notification.permission === 'default'" @click="askNotify()"><svg class="ic"><use href="/static/icons.svg#bell"/></svg>Desktop alerts</button>
+    <button class="btn sm" @click="readAll()" x-show="unread">Mark all read</button>
+    <button class="btn sm" @click="deleteEvents(null)" x-show="events.some(e => e.read)" title="Delete every read item">Clear read</button>
+    <button class="close" @click="panel = null"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+  </div>
+  <nav class="seg inbox-filter" x-show="events.length">
+    <button :class="{ on: inboxFilter === 'all' }" @click="inboxFilter = 'all'">All</button>
+    <button :class="{ on: inboxFilter === 'unread' }" @click="inboxFilter = 'unread'">Unread<b x-text="events.filter(e => !e.read).length"></b></button>
+    <button :class="{ on: inboxFilter === 'mentions' }" @click="inboxFilter = 'mentions'"><svg class="ic"><use href="/static/icons.svg#at-sign"/></svg>Mentions<b x-text="events.filter(e => e.kind === 'mention').length"></b></button>
+  </nav>
+  <ul class="events">
+    <template x-for="ev in shownEvents" :key="ev.id">
+      <li :class="{ unread: !ev.read, mention: ev.kind === 'mention' }" @click="openEvent(ev)">
+        <svg class="ic" :class="'k-' + ev.kind"><use :href="'/static/icons.svg#' + (EVENT_ICON[ev.kind] || 'bell')"/></svg>
+        <span class="grow" x-text="ev.text"></span><span class="t" x-text="ago(ev.ts * 1000)"></span>
+        <span class="ev-acts">
+          <button class="icon-btn" x-show="ev.url && !L(prAt(ev.url)).muted" @click.stop="muteFromEvent(ev)" title="Mute this PR"><svg class="ic"><use href="/static/icons.svg#bell-off"/></svg></button>
+          <button class="icon-btn" @click.stop="deleteEvents([ev.id])" title="Delete"><svg class="ic"><use href="/static/icons.svg#trash-2"/></svg></button>
+        </span>
+      </li>
+    </template>
+  </ul>
+  <div class="empty small" x-show="events.length && !shownEvents.length"><p x-text="inboxFilter === 'mentions' ? 'No mentions. When someone @mentions you on a PR, it shows up here.' : 'All caught up.'"></p></div>
+  <div class="empty" x-show="!events.length"><svg class="ic big"><use href="/static/icons.svg#inbox"/></svg><p>Nothing yet. New reviews, CI changes, comments, and merges on your PRs land here.</p></div>
+</aside>
+
+<div class="modal wide" x-show="panel === 'settings'" x-transition.opacity>
+  <template x-if="settings">
+    <div class="settings">
+      <nav>
+        <h3>Settings</h3>
+        <template x-for="s in settingsSections" :key="s"><button :class="{ on: settingsTab === s }" @click="settingsTab = s" x-text="s"></button></template>
+        <p class="dim small">Signed in as <b x-text="settings.me"></b>. Searching <span x-text="settings.owners.join(', ')"></span>.</p>
+      </nav>
+      <div class="fields">
+        <template x-for="f in settings.fields.filter(f => f.section === settingsTab)" :key="f.key">
+          <div class="field">
+            <label :for="'s-' + f.key" x-text="f.label"></label>
+            <template x-if="f.kind === 'bool'"><label class="toggle"><input type="checkbox" :id="'s-' + f.key" :checked="f.value" @change="saveSetting(f.key, $event.target.checked)"><span x-text="f.value ? 'On' : 'Off'"></span></label></template>
+            <template x-if="f.key === 'theme'">
+              <div class="themes">
+                <template x-for="(t, k) in THEMES" :key="k">
+                  <button class="theme" :class="{ on: f.value === k }" @click="saveSetting('theme', k)" :title="t[0]">
+                    <span class="swatch" :style="`background: ${t[1]}`"><i :style="`background: ${t[2]}`"><b :style="`background: ${t[3]}`"></b><b :style="`background: ${t[4]}; opacity: .7`"></b></i></span>
+                    <span x-text="t[0]"></span>
+                  </button>
+                </template>
+              </div>
+            </template>
+            <template x-if="f.kind.startsWith('choice:') && f.key !== 'theme'"><select :id="'s-' + f.key" @change="saveSetting(f.key, $event.target.value)"><template x-for="c in f.kind.slice(7).split(',')" :key="c"><option :value="c" x-text="c" :selected="f.value === c"></option></template></select></template>
+            <template x-if="f.kind === 'text'"><textarea :id="'s-' + f.key" rows="4" :value="f.value" @change="saveSetting(f.key, $event.target.value)"></textarea></template>
+            <template x-if="f.kind === 'secret'">
+              <div class="row tight"><input type="password" :id="'s-' + f.key" autocomplete="off" :placeholder="f.set ? '•••••••• saved' : 'not set'" @change="$event.target.value && saveSetting(f.key, $event.target.value); $event.target.value = ''">
+                <button class="btn sm" x-show="f.set" @click="saveSetting(f.key, null)">Remove</button></div>
+            </template>
+            <template x-if="['str', 'int'].includes(f.kind)"><input :id="'s-' + f.key" :type="f.kind === 'int' ? 'number' : 'text'" spellcheck="false" :value="f.value" @change="saveSetting(f.key, $event.target.value)"></template>
+            <p class="help" x-show="f.key !== 'theme'"><span x-text="f.help"></span> <a href="#" x-show="f.custom" @click.prevent="saveSetting(f.key, null)">Reset to default</a></p>
+          </div>
+        </template>
+        <div class="acts" x-show="settingsTab === 'Slack'"><button class="btn" @click="testSetting('slack')" :disabled="!settings.slack">Test Slack</button></div>
+        <div class="acts" x-show="settingsTab === 'Jira'"><button class="btn" @click="testSetting('jira')" :disabled="!settings.jira">Test Jira</button></div>
+        <div class="acts" x-show="settingsTab === 'AI'"><button class="btn" @click="testSetting('ai')"><svg class="ic"><use href="/static/icons.svg#sparkles"/></svg>Test AI</button></div>
+        <div class="acts" x-show="settingsTab === 'Notifications'"><button class="btn" @click="testSetting('notify')">Send test notification</button>
+          <button class="btn" @click="previewChimes()">Preview sounds</button>
+          <button class="btn" x-show="'Notification' in window" @click="askNotify()">Allow browser notifications</button></div>
+      </div>
+      <button class="close abs" @click="panel = null"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+    </div>
+  </template>
+</div>
+
+<div class="modal setup-modal" x-show="panel === 'setup'" x-transition.opacity>
+  <div class="setup">
+    <template x-if="!setup"><p class="dim">Checking your setup…</p></template>
+    <template x-if="setup">
+      <div>
+        <div class="setup-hero">
+          <img class="logo" src="/static/logo.svg" alt="">
+          <div><h2>Welcome to pr<em>dash</em></h2><p class="dim">A few quick checks and you're in. Everything here can be changed later in Settings.</p></div>
+        </div>
+        <ol class="steps">
+          <li class="done">
+            <h4>GitHub</h4>
+            <p>Signed in through the GitHub CLI as <b x-text="setup.me"></b>.</p>
+          </li>
+          <li :class="{ done: setup.orgs.some(o => setup.picked[o]) || !setup.orgs.length }">
+            <h4>Organizations to track</h4>
+            <p class="dim small" x-show="!setup.orgs.length">You're not in any orgs, so prdash tracks your own repos.</p>
+            <div class="checks-grid">
+              <template x-for="o in setup.orgs" :key="o">
+                <label class="toggle pickbox"><input type="checkbox" x-model="setup.picked[o]"><span x-text="o"></span></label>
+              </template>
+            </div>
+          </li>
+          <li :class="{ done: setup.dirs.some(d => d.on) }">
+            <h4>Where your clones live</h4>
+            <p class="dim small">Used for Open in editor, worktrees, and running your AI inside the right repo. Found these:</p>
+            <div class="checks-grid">
+              <template x-for="d in setup.dirs" :key="d.path">
+                <label class="toggle pickbox"><input type="checkbox" x-model="d.on"><span class="mono" x-text="d.path"></span><b class="dim" x-show="d.repos" x-text="d.repos + ' repos'"></b></label>
+              </template>
+            </div>
+          </li>
+          <li class="done">
+            <h4>Your tools</h4>
+            <div class="tools">
+              <label>Terminal <input class="mono" x-model="setup.terminal" spellcheck="false"></label>
+              <label>Editor <input class="mono" x-model="setup.editor" spellcheck="false"></label>
+            </div>
+          </li>
+          <li :class="{ done: setup.ai_provider !== 'api' ? setup.ai.installed[setup.ai_provider] : setup.api_base_url && setup.api_model }">
+            <h4>AI for reviews and summaries</h4>
+            <div class="checks-grid">
+              <template x-for="[k, label] in [['claude', 'Claude Code'], ['codex', 'Codex'], ['api', 'Any API']]" :key="k">
+                <label class="toggle pickbox"><input type="radio" name="ai" :value="k" x-model="setup.ai_provider"><span x-text="label"></span>
+                  <b class="dim" x-show="k !== 'api'" x-text="setup.ai.installed[k] ? 'installed' : 'not found'"></b></label>
+              </template>
+            </div>
+            <template x-if="setup.ai_provider === 'api'">
+              <div>
+                <div class="chips-row preset-row">
+                  <template x-for="(v, name) in AI_PRESETS" :key="name">
+                    <button class="fchip" :class="{ on: setup.api_base_url === v[0] }" @click="setup.api_base_url = v[0]; setup.api_model = setup.api_model && setup.api_base_url === v[0] ? setup.api_model : v[1]" x-text="name"></button>
+                  </template>
+                </div>
+                <div class="tools">
+                  <label>Base URL <input class="mono" x-model="setup.api_base_url" spellcheck="false" placeholder="https://…/v1"></label>
+                  <label>Model <input class="mono" x-model="setup.api_model" spellcheck="false" placeholder="model name"></label>
+                </div>
+                <div class="tools single"><label>API key <input type="password" autocomplete="off" x-model="setup.api_key" :placeholder="setup.ai.has_key ? '•••••••• saved' : 'not needed for Ollama'"></label></div>
+              </div>
+            </template>
+            <div class="row tight">
+              <button class="btn sm" @click="testSetupAI()" :disabled="setup.aiTesting"><svg class="ic" :class="{ thinking: setup.aiTesting }"><use href="/static/icons.svg#sparkles"/></svg><span x-text="setup.aiTesting ? 'Testing…' : 'Test'"></span></button>
+              <span class="small" :class="setup.aiTest.startsWith('✓') ? 'dim' : 'err'" x-text="setup.aiTest"></span>
+            </div>
+            <p class="dim small">PR text and diffs go to the provider you pick. CLIs run read-only.</p>
+          </li>
+        </ol>
+        <ol class="steps" style="counter-reset: s 4">
+          <li :class="{ done: setup.notify_cmd || notifyPermission === 'granted' }">
+            <h4>Notifications</h4>
+            <p class="dim small">Review requests, bumps, CI turning red or green, approvals, and merges. Urgent PRs stay on screen until you dismiss them.</p>
+            <div class="row tight">
+              <button class="btn sm" x-show="'Notification' in window && notifyPermission !== 'granted'" @click="askNotify()"><svg class="ic"><use href="/static/icons.svg#bell"/></svg>Allow browser notifications</button>
+              <span class="small dim" x-show="notifyPermission === 'granted'">✓ Browser notifications on</span>
+            </div>
+            <div class="tools single"><label>System notifications, even with no tab open <input class="mono" x-model="setup.notify_cmd" spellcheck="false" placeholder="off"></label></div>
+          </li>
+        </ol>
+        <div class="setup-foot">
+          <span class="dim small">Slack and Jira are optional. Connect them any time in Settings.</span>
+          <button class="btn primary lg" @click="finishSetup()">Start prdash<svg class="ic"><use href="/static/icons.svg#chevron-right"/></svg></button>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>
+
+<div class="modal palette" x-show="panel === 'palette'" @click.self="panel = null">
+  <div class="pal">
+    <label class="pal-in"><svg class="ic"><use href="/static/icons.svg#search"/></svg><input x-ref="pal" x-model="palQ" @input="palI = 0" placeholder="Type a command or search PRs…" spellcheck="false"></label>
+    <ul>
+      <template x-for="(it, i) in palItems" :key="i">
+        <li :class="{ on: i === palI }" @mouseenter="palI = i" @click="runPal(i)">
+          <svg class="ic"><use :href="'/static/icons.svg#' + it.icon"/></svg><span x-text="it.title"></span><span class="dim small" x-text="it.sub || ''"></span>
+        </li>
+      </template>
+    </ul>
+  </div>
+</div>
+
+<div class="modal wide" x-show="panel === 'help'" x-transition.opacity>
+  <div class="help-grid">
+    <button class="close abs" @click="panel = null"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+    <div>
+      <h3>Keyboard <span class="dim small">vim-style; g, f, d, and Space wait for a second key and show what can follow</span></h3>
+      <div class="keygroups">
+        <template x-for="[group, rows] in keyHelp" :key="group">
+          <div>
+            <h4 x-text="group"></h4>
+            <dl class="keys">
+              <template x-for="[keys, what] in rows" :key="what">
+                <div class="krow"><dt><template x-for="k in keys" :key="k"><kbd x-text="keyLabel(k)"></kbd></template></dt><dd x-text="what"></dd></div>
+              </template>
+            </dl>
+          </div>
+        </template>
+      </div>
+    </div>
+    <div>
+      <h3>Filter syntax</h3>
+      <dl class="keys syntax"><template x-for="[ex, what] in SYNTAX" :key="ex"><div class="krow"><dt><code x-text="ex"></code></dt><dd x-text="what"></dd></div></template></dl>
+    </div>
+  </div>
+</div>
+
+<div class="modal" x-show="panel === 'standup'" x-transition.opacity>
+  <div class="standup">
+    <button class="close abs" @click="panel = null"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+    <h3>Standup</h3>
+    <div class="standup-bar">
+      <nav class="seg">
+        <button :class="{ on: standup.window === 'yesterday' }" @click="loadStandup('yesterday')">Since last workday</button>
+        <button :class="{ on: standup.window === 'this_week' }" @click="loadStandup('this_week')">This week</button>
+        <button :class="{ on: standup.window === 'last_week' }" @click="loadStandup('last_week')">Last week</button>
+      </nav>
+      <nav class="seg" x-show="standup.summary">
+        <button :class="{ on: standup.view === 'details' }" @click="standup.view = 'details'">Details</button>
+        <button :class="{ on: standup.view === 'summary' }" @click="standup.view = 'summary'"><svg class="ic"><use href="/static/icons.svg#sparkles"/></svg>Summary</button>
+      </nav>
+    </div>
+    <p class="dim small">What changed on GitHub in this window: PRs you opened, pushed to, got reviewed, merged, or closed, and reviews you did.</p>
+    <div class="standup-body">
+      <textarea rows="16" spellcheck="false" x-show="standup.view === 'details'" x-model="standup.text" :disabled="standup.loading"
+        :placeholder="standup.loading ? 'Reading your GitHub activity…' : ''"></textarea>
+      <textarea rows="16" spellcheck="false" x-show="standup.view === 'summary'" x-model="standup.summary"></textarea>
+    </div>
+    <div class="acts">
+      <button class="btn primary" @click="copy(standup.view === 'summary' ? standup.summary : standup.text, 'Standup copied')" :disabled="standup.loading">
+        <svg class="ic"><use href="/static/icons.svg#clipboard"/></svg>Copy</button>
+      <button class="btn" @click="summarizeStandup()" :disabled="standup.loading || standup.summarizing || !standup.text">
+        <svg class="ic" :class="{ thinking: standup.summarizing }"><use href="/static/icons.svg#sparkles"/></svg>
+        <span x-text="standup.summarizing ? 'Writing summary…' : standup.summary ? 'Rewrite summary' : 'Summarize with ' + cfg.ai_name"></span></button>
+      <span class="dim small">Edit either one before copying.</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal" x-show="panel === 'insights'" x-transition.opacity>
+  <div class="insights">
+    <button class="close abs" @click="panel = null"><svg class="ic"><use href="/static/icons.svg#x"/></svg></button>
+    <h3>Insights</h3>
+    <nav class="seg">
+      <button :class="{ on: insightsView === 'mine' }" @click="openInsights('mine')">Your PRs</button>
+      <button :class="{ on: insightsView === 'review' }" @click="openInsights('review')">Your review queue</button>
+      <button :class="{ on: insightsView === 'team' }" @click="openInsights('team')" x-show="cfg.team_view">Team</button>
+    </nav>
+    <template x-if="insights">
+      <div>
+        <dl class="stats">
+          <div><dt>Time to first review</dt><dd x-text="hours(insights.first_review_h)"></dd><span class="dim small">median, opened to first review</span></div>
+          <div><dt>Time to merge</dt><dd x-text="hours(insights.merge_h)"></dd><span class="dim small" x-text="'median over ' + insights.merged + ' merged in ' + insights.days + ' days'"></span></div>
+          <div><dt>Open</dt><dd x-text="insights.open"></dd><span class="dim small" x-text="insights.waiting.length + ' with no review yet'"></span></div>
+        </dl>
+        <h4>Waiting longest for a first review</h4>
+        <ul class="ilist" x-show="insights.waiting.length">
+          <template x-for="w in insights.waiting" :key="w.url">
+            <li @click="panel = null; sel = w.url"><span class="age heat" :style="heatStyle(w.hours / 24)" x-text="hours(w.hours)"></span>
+              <span class="repo" x-text="w.repo + '#' + w.number"></span><span class="grow ellipsis" x-text="w.title"></span><span class="dim small" x-text="w.author"></span></li>
+          </template>
+        </ul>
+        <p class="dim small" x-show="!insights.waiting.length">Every open PR here has had a review.</p>
+        <h4>Flaky checks <span class="dim small">failed, then passed on the same commit, last 30 days</span></h4>
+        <ul class="ilist" x-show="insights.flaky.length">
+          <template x-for="f in insights.flaky" :key="f.repo + f.name">
+            <li class="static"><span class="chip flag amber" x-text="'×' + f.count"></span><span class="grow ellipsis"><span class="repo" x-text="f.repo.split('/')[1]"></span> <span x-text="f.name"></span></span>
+              <span class="dim small" x-text="ago(f.last * 1000) + ' ago'"></span>
+              <template x-for="u in f.prs.slice(0, 3)" :key="u"><button class="chip" x-show="prAt(u)" @click="panel = null; sel = u" x-text="'#' + u.split('/').pop()"></button></template></li>
+          </template>
+        </ul>
+        <p class="dim small" x-show="!insights.flaky.length">No flakes seen yet. prdash watches every check while it syncs, so this fills in over time.</p>
+      </div>
+    </template>
+    <p class="dim small" x-show="!insights">Loading…</p>
+  </div>
+</div>
+
+<ul class="mentions" x-show="mentionList.length" :style="mention && `left: ${mention.r.left}px; bottom: ${innerHeight - mention.r.top + 4}px`">
+  <template x-for="(u, i) in mentionList" :key="u">
+    <li :class="{ on: i === mention.i }" @mouseenter="mention.i = i" @mousedown.prevent="pickMention(i)"><img class="av sm" :src="avatar(u)" alt="" onerror="this.style.visibility='hidden'"><span x-text="u"></span></li>
+  </template>
+</ul>
+<div class="toast" :class="{ show: toastMsg, err: toastErr }" x-text="toastMsg"></div>
+<div class="whichkey" :hidden="!pending && !visual"> <!-- not x-show: Alpine throws when it hides and re-shows within a frame, as fast prefixes do -->
+  <b x-text="visual ? '-- VISUAL --  move to select, v or Esc to stop' : keyLabel(pending)"></b>
+  <dl class="keys"><template x-for="[k, what] in nextKeys" :key="k"><div class="krow"><dt><kbd x-text="keyLabel(k)"></kbd></dt><dd x-text="what"></dd></div></template></dl>
+</div>
+</body>
+</html>
